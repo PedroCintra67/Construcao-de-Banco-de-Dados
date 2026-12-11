@@ -1,0 +1,1916 @@
+% =====================================================================
+%  Trabalho 1 -- Construção de Bancos de Dados (UFRJ)
+%  Dispositivos de armazenamento físico para SGBD, suas interfaces e
+%  parâmetros para o Gerente de Armazenamento do SGBD
+%
+%  COMPILAR:  latexmk -pdf main.tex
+%             (ou pdflatex main -> bibtex main -> pdflatex main x2)
+% =====================================================================
+\documentclass[titlepage]{article}
+
+% Configurações de Linguagem e Codificação
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+
+% Configurações de Página
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% Pacotes Matemáticos e Gráficos
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage[colorlinks=true, allcolors=black]{hyperref}
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\usepackage{float}
+
+% Pacotes para Código Fonte e Tabelas
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+\usepackage{longtable}
+
+% Configuração de Cores para Código
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% Estilo dos excertos literais de prompt na Secao Post-Mortem.
+% Sem numeracao de linha (e prosa, nao codigo) e com mapa literate,
+% porque listings + inputenc utf8 nao aceita acentuado direto.
+\lstdefinestyle{promptstyle}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    numbers=none,
+    frame=leftline,
+    framerule=1.2pt,
+    rulecolor=\color{codegray},
+    xleftmargin=10pt,
+    framexleftmargin=6pt,
+    aboveskip=9pt,
+    belowskip=9pt,
+    extendedchars=true,
+    literate=%
+      {á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1
+      {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+      {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1
+      {ú}{{\'u}}1 {ü}{{\"u}}1 {ç}{{\c c}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {Â}{{\^A}}1 {Ê}{{\^E}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1 {Ç}{{\c C}}1
+      {—}{{-{}-{}-}}3 {–}{{-{}-}}2
+      {“}{{"}}1 {”}{{"}}1 {‘}{{'}}1 {’}{{'}}1 {…}{{...}}3
+}
+\setcounter{tocdepth}{2}
+
+% Marca um valor herdado da Tabela 16.1 original. O enunciado autoriza
+% manter o Tempo de Acesso do livro quando o datasheet não traz o dado.
+% Uso: \herdado{0,5 ns}
+\newcommand{\herdado}[1]{#1\,\textsuperscript{$\dagger$}}
+
+% Marca celula que ainda precisa ser completada (faixa nao verificada).
+\newcommand{\todoc}{\textsuperscript{[a completar]}}
+
+\title{
+    \vspace{-1cm}
+    {\large Universidade Federal do Rio de Janeiro}\\
+    {\large Instituto de Matemática --- Departamento de Ciência da Computação}\\
+    {\large Construção de Bancos de Dados}\\[1.5cm]
+    \textbf{Dispositivos de Armazenamento Físico para Sistemas de Banco de Dados: Interfaces e Parâmetros para o Gerente de Armazenamento}
+}
+
+\author{
+    Daniel Rebouças de Sousa Barros --- DRE 123273542 \\
+    Hugo Leandro Antunes --- DRE 123143543 \\
+    Jeson Wen Chen --- DRE 123051893 \\
+    João Batista Brasil Junior --- DRE 121091172 \\
+    Pedro Cintra Silveira --- DRE 123419342 \\
+    [1.5cm]
+    {\normalsize Prof. Milton Ramirez}
+}
+
+\date{Setembro de 2026}
+
+\begin{document}
+
+\maketitle
+
+{\color{black}{\tableofcontents}}
+\newpage
+
+\section*{Lista de siglas e termos técnicos}
+\addcontentsline{toc}{section}{Lista de siglas e termos técnicos}
+
+Consulta rápida para quem for direto a uma seção específica. A definição
+completa de cada termo está no corpo do texto, na seção indicada; esta
+lista é ponteiro, não substitui a leitura corrida.
+
+\bigskip
+
+\begin{footnotesize}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Sigla/termo} & \textbf{Nome por extenso / o que é} & \textbf{Onde} \\
+\midrule
+SATA & Serial ATA (\textit{Advanced Technology Attachment}) & \S\ref{sec:interfaces} \\
+SAS & Serial Attached SCSI & \S\ref{sec:interfaces} \\
+SCSI & Small Computer System Interface & \S\ref{sec:interfaces} \\
+PCIe & Peripheral Component Interconnect Express & \S\ref{sec:interfaces} \\
+NVMe & Non-Volatile Memory Express & \S\ref{sec:interfaces} \\
+HBA & Host Bus Adapter & \S\ref{sec:interfaces} \\
+iSCSI & Internet Small Computer System Interface & \S\ref{sec:interfaces} \\
+FCIP & Fibre Channel over TCP/IP & \S\ref{sec:interfaces} \\
+FCoE & Fibre Channel over Ethernet & \S\ref{sec:interfaces} \\
+NL-SAS & \textit{Nearline SAS} --- disco de mídia SATA com eletrônica e
+comandos SAS; não é uma interface nova & \S\ref{sec:interfaces} \\
+SAN & \textit{Storage Area Network} & \S\ref{sec:impacto} \\
+NAS & \textit{Network-Attached Storage} & \S\ref{sec:impacto} \\
+\addlinespace
+RAID & \textit{Redundant Array of Independent Disks} & \S\ref{sec:fundamentos} \\
+MTTF / MTTR & \textit{Mean Time To Failure} / \textit{Mean Time To Repair} &
+\S\ref{sec:fundamentos} \\
+IOPS & \textit{I/O Operations Per Second} --- operações aleatórias por
+segundo & \S\ref{sec:custoio} \\
+QD-1 & \textit{Queue depth} 1 --- desempenho sem paralelismo &
+\S\ref{sec:custoio} \\
+TRIM & comando que desaloca um bloco lógico já morto, para o controlador
+flash (não é sigla) & \S\ref{sec:writeamp} \\
+LBA & \textit{Logical Block Address} --- endereço lógico do bloco &
+\S\ref{sec:writeamp} \\
+TBW & \textit{Terabytes Written} --- volume total de escrita garantido
+pelo fabricante & \S\ref{sec:writeamp} \\
+WORM & \textit{Write Once, Read Many} --- mídia que não aceita ser
+regravada & \S\ref{sec:impacto} \\
+\addlinespace
+CPI-U & \textit{Consumer Price Index for All Urban Consumers} --- índice
+usado na correção monetária & \S\ref{sec:metodologia} \\
+ECC & \textit{Error-Correcting Code} & \S\ref{sec:criterios} \\
+\bottomrule
+\end{tabularx}
+\end{footnotesize}
+
+\newpage
+
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+
+Este trabalho atualiza a Tabela 16.1 de \cite{elmasri2016} com dispositivos de
+armazenamento comercialmente disponíveis em 2026, compara as 31 interfaces da
+lista do enunciado por camada, taxa, latência, portabilidade e alcance, e
+revisita os fundamentos de armazenamento físico de \cite{silberschatz2020} e
+\cite{elmasri2016} à luz desses números, com o objetivo de identificar
+parâmetros para o Gerente de Armazenamento de um SGBD.
+
+Doze anos depois da tabela original, o preço por gigabyte caiu em três das
+quatro linhas comparáveis (o SSD, mais de três quartos), mas subiu, em
+termos reais, na memória principal, contrariando a própria fonte que este
+trabalho atualiza. A latência do disco magnético não mudou desde 2014, mas o
+tempo para percorrê-lo por inteiro quase triplicou, e é ele que fixa a duração
+de uma reconstrução de arranjo redundante. O gargalo entre mídia e interface se
+inverteu entre disco e SSD. A fita só compensa o disco como meio de
+arquivamento a partir de um volume identificado. E as interfaces de conexão não
+formam uma única escala de desempenho: cada uma resolve três decisões
+independentes de projeto (camada, taxa e o que se sacrifica em troca), e só se
+comparam dentro da mesma camada.
+
+O relatório fecha com os achados nas próprias fontes da bibliografia e com o
+Post-Mortem.
+
+\section{Introdução}
+\label{sec:introducao}
+
+Um Sistema de Banco de Dados aloca seus dados numa hierarquia de dispositivos
+físicos ordenada por uma única lei: o que é mais rápido custa mais por byte e é
+mais volátil. Essa hierarquia, suas interfaces de conexão e o que significam
+como parâmetro de decisão para o Gerente de Armazenamento do
+SGBD são o objeto deste trabalho.
+
+O enunciado da disciplina organiza a investigação em três discussões, que este
+relatório aborda nesta ordem:
+
+\begin{itemize}
+\item \textbf{Fundamentos dos sistemas de armazenamento físico}
+(\S\ref{sec:fundamentos}): hierarquia de memória, disco magnético, memória
+flash, mídias de arquivamento e RAID, pelos parâmetros que as outras duas
+discussões medem.
+\item \textbf{Atualização da Tabela 16.1} (\S\ref{sec:tabela}), substituindo
+cada linha da tabela original de \cite{elmasri2016} por um produto
+comercialmente disponível hoje, com capacidade, tempo de acesso e preço atuais,
+banda dividida entre leitura e escrita onde o fabricante segrega os dois
+valores, e a razão preço por gigabyte.
+\item \textbf{Tabela comparativa de interfaces de conexão}
+(\S\ref{sec:interfaces}), de USB e SATA a Fibre Channel e InfiniBand, por
+serial ou paralela, latência, taxa máxima de transferência, portabilidade,
+alcance e outros atributos que o grupo julgou apropriados.
+\end{itemize}
+
+A Seção~\ref{sec:impacto}, entre a segunda e a terceira discussão, liga cada
+número das tabelas a uma decisão concreta do Gerente de Armazenamento. As
+convenções que sustentam as duas tabelas (moeda, unidades, o que conta como
+banda ou tempo de acesso) estão reunidas na subseção seguinte, e não se
+repetem adiante.
+
+\subsection{Metodologia e delimitações}
+\label{sec:metodologia}
+
+\paragraph{Origem dos dados.}
+Especificações vêm de documento publicado pelo fabricante, \textit{datasheet}
+ou manual do produto; preços, de página de varejo on-line, como na Tabela 16.1
+original. Onde não foi possível usar fonte primária, a entrada está marcada
+como secundária no Apêndice~\ref{ap:fontes}, e nenhum valor entrou nas tabelas
+sem fonte e data de consulta. Os preços são em dólar americano, no varejo dos
+Estados Unidos, colhidos entre 05 e 07 de setembro de 2026; a moeda acompanha a
+da tabela original para que a comparação dispense conversões.
+
+\paragraph{Unidades.}
+Adota-se $\mathrm{GB} = 10^{9}$ bytes, no sistema internacional, porque é em
+base decimal que o fabricante anuncia a capacidade e é por essa capacidade
+anunciada que se paga. A \textbf{memória principal é a exceção}: comercializada
+em base 2, um módulo anunciado como 16 GB são 16 GiB, ou $1{,}718 \times
+10^{10}$ bytes, convertidos para bytes decimais antes da divisão. Larguras de
+banda em $\mathrm{MB/s} = 10^{6}$ bytes por segundo, sempre em bytes e nunca em
+bits; velocidades de mídia óptica convertidas a partir do múltiplo nominal do
+Blu-ray, em que $1\times = 4{,}5$ MB/s.
+
+\paragraph{Largura de banda e tempo de acesso.}
+Publica-se o valor sequencial de \textit{datasheet}, que é um valor \textbf{de
+pico} e assim está rotulado; o sustentado, medido depois de esgotado o cache de
+escrita, não é publicado, e a diferença é retomada na
+Seção~\ref{sec:impacto}. A coluna só se divide entre leitura e escrita onde o
+fabricante segrega os dois valores. O tempo de acesso, nas \textbf{sete
+linhas}, mantém o valor da Tabela 16.1 original, porque nenhuma das categorias
+examinadas publica hoje essa grandeza (\S\ref{sec:analise_tabelas}).
+
+\paragraph{Preço por gigabyte.}
+A razão é calculada sobre \textbf{a mídia}. Onde a mídia exige um leitor
+separado (disco óptico e fita), o equipamento é declarado à parte como custo
+fixo de entrada, e não diluído na razão. O detalhamento está na
+Seção~\ref{sec:calculo_preco}.
+
+\paragraph{Comparação com os valores de 2014.}
+A tabela publica preços nominais, como fez a original; onde a variação em doze
+anos é discutida, aplica-se correção pelo CPI-U, cujo índice passou de 236,736
+na média de 2014 para 333,918 em julho de 2026, fator acumulado de 1,4105. A
+comparação célula a célula vale para quatro das sete linhas (memória, SSD,
+\textit{pen drive} e disco magnético), porque nas outras três a tabela original
+precifica sistema, e não mídia (\S\ref{sec:consideracoes}).
+
+\paragraph{Nomenclatura e delimitações.}
+Onde o enunciado usa SBD, este relatório usa SGBD (Sistema Gerenciador de Banco
+de Dados), termo corrente na disciplina; a escolha unifica o vocabulário e não
+altera o objeto de estudo. As citações da bibliografia aparecem em tradução do
+grupo. Duas limitações ficam registradas: parte dos preços
+com disponibilidade confirmada vem de vendedores terceiros em plataformas de
+varejo, o que acrescenta variabilidade de vendedor à de mercado, e duas
+cotações vêm de rastreadores de preço, assinaladas onde aparecem.
+
+\section{Fundamentos dos Sistemas de Armazenamento Físico para SGBD}
+\label{sec:fundamentos}
+
+\subsection{Hierarquia de memória}
+
+Os meios de armazenamento se ordenam por velocidade e custo --- cache, memória
+principal, memória flash, disco magnético, disco óptico e fita, e a ordenação é
+forçada: um meio que fosse ao mesmo tempo mais rápido e mais barato
+que outro tornaria o outro inútil.
+
+Duas fronteiras cortam essa escada, e as duas têm consequência direta em um
+SGBD. A
+primeira é a \textbf{volatilidade}: da memória principal para cima o conteúdo
+se perde na falta de energia, da memória flash para baixo, não. É essa linha
+que a durabilidade de uma transação confirmada precisa atravessar, e é por isso
+que o custo de confirmar se mede pela latência de escrita do meio não volátil
+mais rápido disponível. A segunda é o \textbf{modo de acesso}: memória, flash e
+disco são de acesso direto, a fita é sequencial, e nenhum ganho de taxa
+transforma fita em meio de acesso aleatório.
+
+A Figura~\ref{fig:hierarquia} resume, camada a camada, as duas grandezas que as
+tabelas deste trabalho levantam: preço por gigabyte e tempo de acesso.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/hierarquia-memoria.pdf}
+\caption{Hierarquia de memória: preço por gigabyte (esquerda, Tabela~\ref{tab:atual_b}) e tempo de acesso (direita, Tabela~\ref{tab:atual_a}), por camada, com os multiplicadores entre cada par de camadas. }
+\label{fig:hierarquia}
+\end{figure}
+
+\subsection{Disco magnético}
+
+O disco magnético é o único dispositivo da hierarquia cujo tempo de resposta é
+governado por movimento mecânico. Chegar a um setor exige posicionar o braço
+sobre a trilha, o \textit{seek}, e esperar que o setor passe sob a cabeça, a
+latência rotacional; só então começa a transferência. Os dois termos
+envelheceram de maneiras opostas.
+
+A latência rotacional é uma divisão: a meia
+volta a 7.200~rpm dá 4,17~ms, e nada além da rotação pode mudar esse número. A
+faixa de 5.400 a 15.000~rpm que a bibliografia registra é a mesma de hoje,
+porque o mercado estacionou nos mesmos regimes, e o disco da
+Tabela~\ref{tab:atual_a} publica \textbf{4,16~ms}, valor idêntico ao que um
+disco de 2014 da mesma classe publicaria. O \textit{seek}, ao contrário, deixou
+de ser publicado: o tempo de acesso é a soma das duas parcelas, na ordem de
+alguns milissegundos cada, mas a Seagate não publica \textit{seek} médio para o
+disco adotado, nem no \textit{datasheet} nem no manual, e tampouco o publicava
+na geração anterior da mesma família. Sem esse insumo, calibrar o modelo de
+custo de um otimizador exige medir, não consultar (\S\ref{sec:custoio}).
+
+O que cresceu foi a capacidade, e só ela. Entre 2014 e 2026 a linha passou de 8
+para 30~TB e a taxa sequencial, de 200 para 275~MB/s, sem que a latência se
+movesse. Tudo que escala com a travessia do dispositivo inteiro (cópia de
+segurança, verificação de consistência, varredura completa de tabela e,
+sobretudo, reconstrução de arranjo redundante) ficou quase três vezes mais caro
+por dispositivo (\S\ref{sec:analise_tabelas}), enquanto o acesso aleatório não
+ficou nem um pouco mais barato.
+
+\subsection{Memória flash e SSD}
+
+A memória flash NAND tem uma assimetria que não existe em nenhum outro meio da
+hierarquia: \textbf{lê e grava em uma unidade, mas apaga em outra, muito
+maior}. A página tem tipicamente 4.096 bytes; o bloco de apagamento, de 256~KB
+a 1~MB, reúne de 128 a 256 páginas. Uma página gravada não pode ser
+sobrescrita; para reaproveitar o espaço é preciso apagar o bloco inteiro,
+operação que custa de 2 a 5~ms contra os 100~$\mu$s de uma gravação de página.
+E o número de apagamentos é finito, entre 100 mil e 1 milhão por bloco.
+
+Nada disso aparece para quem usa o dispositivo. Uma camada de tradução, a
+\textit{flash translation layer}, remapeia páginas lógicas para físicas,
+distribui o desgaste entre os blocos e recolhe o lixo em segundo plano. Acima
+dela, o armazenamento flash parece idêntico ao disco magnético, com a mesma
+interface orientada a blocos --- e é essa identidade aparente que constitui a
+armadilha para um SGBD: a mesma interface de blocos convida a seguir aplicando
+um modelo de custo que já não descreve o dispositivo, porque o acesso aleatório
+deixou de ser caro e a escrita ganhou um custo diferido que o modelo antigo não
+tem onde representar.
+
+O vocabulário de desempenho mudou junto com a tecnologia: SSD já não se
+descreve por tempo de acesso, e sim por operações aleatórias por segundo com
+profundidade de fila declarada. O \textit{datasheet} do produto adotado publica
+milhões dessas operações e nenhuma latência, e é por isso que a célula de tempo
+de acesso é herdada --- a grandeza pedida em 2014 não foi substituída por outra
+maior, foi substituída por outra grandeza.
+
+A largura de banda publicada, além disso, é de pico, e o pico não dura. Os
+13.300~MB/s de escrita da Tabela~\ref{tab:atual_b} são obtidos enquanto o cache
+de célula única absorve a rajada; esgotado o cache, a taxa cai para uma fração
+disso. A distinção não é curiosidade de hardware: \textit{checkpoint}, carga em
+massa, reconstrução de índice e descarga de \textit{log} são precisamente
+escrita sequencial longa, isto é, a carga que atravessa o cache e encontra o
+regime sustentado. \textbf{O Gerente de Armazenamento vive no sustentado, não
+no pico.}
+
+\subsection{Mídias ópticas e fita magnética}
+
+Disco óptico e fita ocupam o último degrau da hierarquia, o armazenamento
+terciário, e dois traços os separam de tudo que está acima. O primeiro é o modo
+de acesso. A fita é sequencial: alcançar um bloco exige percorrer os
+anteriores, e o tempo de acesso de 10 a 80 segundos da Tabela~\ref{tab:atual_a}
+soma carregamento do cartucho, posicionamento robotizado e enrolamento --- de
+mil a oito mil vezes o tempo de acesso do disco magnético. Nenhuma política de
+cache ou de escalonamento move um dispositivo assim para o caminho de uma
+consulta.
+
+O segundo é a estrutura de custo. Em todos os outros meios, dispositivo e mídia
+são a mesma coisa; aqui não são: a mídia é barata e a unidade que a lê custa
+ordens de grandeza mais. É por isso que a razão preço/gigabyte da linha de
+fita, a mais baixa da tabela inteira, não significa o que parece --- ela mede a
+mídia, e mídia sem leitor não se lê. A Seção~\ref{sec:analise_tabelas} calcula
+a partir de que volume a fita compensa o disco.
+
+O que essas mídias oferecem é retenção: dado de arquivo, que
+precisa ser guardado com segurança por longos períodos e frequentemente por
+razões legais. Junto com isso vem uma propriedade que nenhum dispositivo
+permanentemente conectado tem --- a mídia removida do leitor está fisicamente
+desconectada, e o que está desconectado não é alcançado por falha de
+\textit{software}, erro de operação ou ataque (\S\ref{sec:impacto}).
+
+As duas categorias não estão na mesma situação, porém. A fita segue em
+desenvolvimento ativo, com geração corrente e capacidade crescente; o
+arquivamento óptico profissional, não --- dois fabricantes de referência saíram
+da categoria durante este levantamento (\S\ref{sec:analise_tabelas}). Entre os
+dois meios de arquivamento, apenas um tem trajetória de produto, e é sobre ele
+que se planeja retenção de dez anos.
+
+\subsection{RAID}
+
+Um arranjo redundante de discos altera três parâmetros que o Gerente de
+Armazenamento enxerga diretamente: a banda efetiva, o custo de uma escrita
+aleatória e o tempo médio até perda de dados. São esses três que interessam % só remover essa última frase me parece melhor.
+aqui; os níveis de RAID, descritos em detalhe na bibliografia, não.
+
+A banda efetiva multiplica a taxa sequencial e permite paralelismo entre
+requisições pequenas, sem reduzir a latência de um bloco isolado. O segundo
+parâmetro é a penalidade de escrita: onde há paridade, uma escrita aleatória
+custa quatro operações, enquanto escrita sequencial longa escapa dela. A
+consequência é assimétrica: o \textit{log} de transações, sequencial, não paga
+a penalidade; a descarga de páginas sujas do \textit{buffer pool}, aleatória,
+paga integralmente. Daí a recomendação clássica de espelhamento para o
+\textit{log} e paridade distribuída para dados de leitura predominante.
+
+O terceiro é o tempo médio até a falha, e é onde os números deste trabalho
+entram. Um arranjo de $N$ dispositivos falha $N$ vezes mais depressa que um
+dispositivo, e a redundância converte essa taxa num tempo médio até \emph{perda
+de dados}, $\mathrm{MTTF}^2/(2\times\mathrm{MTTR})$
+(\cite{silberschatz2020}, p.~571). O exemplo do livro usa reparo de 10 horas e
+chega a $5{,}0\times10^{8}$ horas --- mas reconstruir um membro exige lê-lo por
+inteiro, e um dispositivo de 30~TB a 275~MB/s leva 30,3 horas só nisso. Com
+esse tempo de reparo real o resultado cai para $1{,}65\times10^{8}$ horas,
+\textbf{um terço}: a capacidade cresceu, a latência não acompanhou, e a janela
+sem redundância é hoje três vezes maior só por isso. A escolha do nível de
+redundância, do número de dispositivos por grupo e da existência de reserva
+imediata deixou de ser decisão de custo e passou a ser decisão de exposição.
+
+\section{Impacto no Gerente de Armazenamento do SGBD}
+\label{sec:impacto}
+
+Esta seção amarra as outras três: é aqui que cada número das tabelas vira
+decisão de software.
+
+\subsection{Página, setor e bloco de apagamento}
+\label{sec:pagina}
+
+A mesma palavra nomeia unidades de tamanho diferente em quatro camadas (a
+página do SGBD, o bloco do sistema operacional, o setor do disco e a página do
+NAND), e só a primeira é decidida por software do banco: o padrão fica entre
+4 e 8~KB, configurável na criação da instância, faixa em que as duas fontes da
+bibliografia convergem.
+
+Abaixo dela, o setor físico já não é o que os livros publicam. Os manuais do
+Seagate Exos M, adotado na linha de disco magnético, declaram que o produto sai
+de fábrica em \textbf{512e}: setor lógico de 512 bytes, mantido por
+compatibilidade, sobre um \textbf{setor físico de 4.096 bytes}, convertível
+para 4Kn nativo por comando da norma ACS-4. Nem \cite{silberschatz2020}
+(p.~564) nem \cite{elmasri2016} (p.~549) mencionam a distinção: os dois
+publicam ``setor de 512 bytes'' sem ressalva, o que já não descreve o disco
+físico da Tabela~\ref{tab:atual_a}.
+
+A consequência é direta. Uma página de 8~KB corresponde a exatamente dois
+setores físicos de 4.096 bytes; uma de 4~KB, a um. Enquanto o SGBD escreve
+nesses múltiplos, cada escrita lógica é uma escrita física inteira, sem sobra.
+O risco está do lado de quem escreve supondo que a unidade atômica real é o
+setor \emph{lógico} de 512 bytes: uma escrita menor que 4.096 bytes, ou
+desalinhada em relação a esse limite, obriga o \textit{firmware} do disco a uma
+leitura-modificação-escrita do setor físico inteiro, sem que o SGBD veja isso
+em lugar nenhum da sua própria contabilidade de E/S.
+
+Do outro lado da hierarquia, a geometria do NAND não é publicada por ninguém. A
+bibliografia estima a página em 4.096 bytes, o mesmo valor do setor físico do
+disco, e o bloco de apagamento entre 256~KB e 1~MB, com 128 a 256 páginas
+dentro,\footnote{Os dois extremos não fecham entre si: 256 páginas $\times$
+4.096~B dão 1~MB, mas 128 $\times$ 4.096~B dão 512~KB, não os 256~KB que o
+mesmo parágrafo também publica. Observação deste trabalho, não da fonte.} e o
+\textit{datasheet} do SSD adotado não confirma nenhuma das duas, pela mesma
+razão que explica a ausência do tempo de busca do disco: a camada de tradução
+existe justamente para que o SGBD não precise, nem consiga, enxergar essa
+geometria. É dessa razão de tamanhos, e não da largura de banda, que nasce o
+custo diferido de toda escrita em flash (\S\ref{sec:writeamp}).
+
+\subsection{Custo de I/O, otimizador e \textit{buffer pool}}
+\label{sec:custoio}
+
+O modelo clássico de custo de uma operação de entrada e saída é $b \cdot t_T +
+S \cdot t_S$: $b$ blocos transferidos, cada um ao custo $t_T$, mais $S$ acessos
+aleatórios, cada um ao custo $t_S$ de busca e latência rotacional
+(\cite{silberschatz2020}, p.~692). A pergunta desta subseção, o que sobra desse
+modelo quando o dispositivo é um SSD, só faz sentido onde os dois
+custos aparecem separados: \cite{elmasri2016} adota uma função mais simples, de
+um fator só, em que não há \textit{seek} a reprecificar (p.~711--712).
+
+A escolha do otimizador entre varredura completa e acesso por índice é
+literalmente a razão entre esses dois custos. O ponto de equilíbrio é a fração
+de blocos que o índice pode devolver antes de empatar com a varredura, $f^\ast
+= t_T / (t_S + t_T)$, e vai de cerca de $2{,}4\%$ num disco magnético de alto
+desempenho a $10{,}0\%$ num SSD SATA (\cite{silberschatz2020}, p.~693): a
+janela em que vale a pena usar o índice é de uma vez e meia a quatro vezes mais
+larga no SSD. É bem menos do que a diferença de tempo de acesso entre os dois
+sugeriria, porque $t_T$ caiu por um fator parecido com o de $t_S$, e a
+\emph{razão} entre eles se move menos que qualquer um dos dois sozinho.
+
+Calibrar essa régua para os dispositivos efetivamente adotados, porém, não é
+ler um \textit{datasheet}, e é aqui que os números deste trabalho encontram o
+modelo. O disco não publica $t_S$, e a saída é o próprio SGBD medir buscas e
+transferências de teste na instalação. O SSD tem o problema oposto: publica
+IOPS aleatório em abundância, de 1,85 a 2,6 milhões de operações por segundo,
+mas a uma profundidade de fila de 256 e 32 \textit{threads} simultâneas --- e
+não é o número que a fórmula pede, que vem do desempenho sem paralelismo, a
+QD-1. Calibrar $t_S$ pelo \textit{datasheet} seria alimentar a fórmula com um
+regime de acesso que ela não foi desenhada para descrever. Onde o modelo fica
+pessimista demais, sistemas reais o corrigem à mão: o PostgreSQL assume o custo
+de uma leitura aleatória como um décimo do real, modelando um acerto de
+\textit{cache} de 90\%.
+
+Esse acerto de \textit{cache} é trabalho do \textit{buffer manager}, e toda a
+engenharia dele pressupõe que o recurso economizado, memória principal, seja
+caro o bastante para merecer o cuidado --- e a Tabela~\ref{tab:variacao} diz
+que ele ficou \emph{mais} caro. A memória custa hoje cerca de 138 vezes mais
+por gigabyte que o SSD, contra uma vantagem de tempo de acesso de 1.667 vezes
+herdada de 2014, número que nenhum fabricante confirmou de novo. É exatamente a
+pergunta que \cite{silberschatz2020} deixa como exercício sem responder no
+texto: usar SSD como camada de armazenamento à parte, com relações inteiras
+alocadas nela, ou como \textit{cache} do disco magnético (Exercício 12.1,
+p.~582). A resposta depende da carga, mas os dois lados mudaram de peso: o
+custo de errar para ``mais RAM'' subiu, e o de errar para ``mais SSD como
+camada intermediária'' caiu.
+
+\subsection{Escrita em flash: amplificação de escrita, TRIM e o log}
+\label{sec:writeamp}
+
+Como uma página gravada não pode ser
+sobrescrita, tudo que o SGBD considera uma ``atualização'' é, por baixo, uma
+gravação em página nova mais a marcação da antiga como inválida; a página velha
+só é liberada quando o bloco inteiro que a contém é apagado, o que no pior caso
+obriga a copiar para outro lugar todas as páginas ainda válidas daquele bloco.
+A razão entre o tamanho do bloco de apagamento e o da página, entre 64 e 256
+vezes pelos números de \cite{silberschatz2020} (p.~567--568), é o teto do que
+se chama \textit{write amplification}: quanto a mídia precisa
+reescrever fisicamente para cada byte que o SGBD escreveu logicamente.
+
+O \textit{log} está do lado bom dessa conta e a página de dados, do lado ruim.
+Aquele é um arquivo sequencial, só de anexação, e o sistema não grava um
+registro por vez: descarrega um bloco inteiro quando há registros suficientes
+em memória para preenchê-lo. Escrita sequencial em blocos cheios é exatamente o padrão que minimiza a amplificação
+--- se o bloco de \textit{log} for múltiplo do tamanho da página NAND, cada
+descarga ocupa páginas inteiras, sem sobra para apagar depois. A descarga de
+uma página de dados suja é o oposto: aleatória e, do ponto de vista do SGBD,
+uma atualização \textit{in loco}. As regras que decidem quando ela acontece,
+\textit{steal} (escrever a página antes do fim da transação) e \textit{force}
+(escrevê-la já no \textit{commit}), foram pensadas para o custo de um disco
+magnético, em que a única
+pergunta é quantos acessos aleatórios a política gera. Em flash, a mesma
+política decide também quanta amplificação o SGBD empurra para o dispositivo:
+quanto mais cedo e mais fragmentada a escrita de páginas sujas, mais páginas
+parcialmente válidas ficam espalhadas pelos blocos de apagamento, e mais coleta
+de lixo o controlador precisa fazer depois.
+
+O TRIM existe para impedir que o pior caso vire rotina. Um bloco cheio de
+páginas que o SGBD já considera mortas (uma tabela truncada, um segmento de
+\textit{log} reciclado, linhas apagadas e ainda não compactadas) continua
+válido aos olhos do controlador até que o \textit{host} desaloque
+explicitamente aqueles endereços lógicos, comando previsto na especificação
+NVMe~1.0 (\cite{nvme10}, §1.6.6) e equivalente ao Trim do ATA e ao Unmap do
+SCSI. Sem ele, o controlador copia páginas mortas como se fossem dado vivo
+sempre que precisa liberar o bloco, e o pior caso de amplificação deixa de ser
+exceção para acontecer a cada ciclo de coleta. O \textit{datasheet} do SSD
+adotado lista TRIM e coleta de lixo entre os recursos suportados.
+
+O orçamento dessa amplificação é publicado, e é finito. O mesmo
+\textit{datasheet} declara a resistência do dispositivo em TBW
+(\textit{terabytes written}): 1.200~TB no modelo de 2~TB e 4.800~TB no de 8~TB
+--- nas duas capacidades, \textbf{600 vezes a capacidade nativa}. Esse número
+mede bytes que a mídia precisa gravar depois de toda amplificação, não bytes
+que o SGBD escreve: um regime de \textit{checkpoint} e de descarga de páginas
+sujas que amplifique por um fator de dez consome o orçamento dez vezes mais
+depressa do que a contagem ingênua de ``bytes que meu banco escreveu''
+sugeriria. E quanto desse fator é \textit{log} sequencial bem alinhado e quanto
+é página de dados espalhada é decisão do Gerente de Armazenamento, não
+propriedade fixa do dispositivo.
+
+\subsection{Além do dispositivo local: rede e arquivamento}
+
+Confrontar a banda real da mídia contra a da interface que a carrega separa os
+dois dispositivos adotados. Os 275~MB/s do disco ocupam 45,8\% dos 600~MB/s que
+o SATA 3.0 entrega depois da codificação de linha
+(Tabela~\ref{tab:interfaces_b}): sobra interface, e trocá-la não melhora nada.
+No SSD é o inverso --- o PCIe 5.0 entrega 3.938,5~MB/s por pista, ou
+15.754~MB/s nas quatro pistas de um SSD NVMe, e o dispositivo adotado lê a
+14.700~MB/s, \textbf{93,3\% desse teto}; é por isso que cada geração de PCIe é
+seguida de perto por uma geração de SSD. Nenhum dos dois números, porém, é
+propriedade da mídia: confrontando a mesma mídia contra toda a família de
+interfaces que já existiu para ela, a fronteira é atravessada várias vezes
+(Figura~\ref{fig:interfaces}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/utilizacao-interface.pdf}
+\caption{Utilização da banda da interface pela banda real da mídia, por geração de interface (disco à esquerda, SSD à direita). Barras contra os 275~MB/s reais do disco e os 14.700~MB/s reais do SSD adotados (Tabela~\ref{tab:atual_b}), sobre as bandas pós-codificação de cada geração (Tabela~\ref{tab:interfaces_b}). A linha tracejada marca 100\%; acima dela, a mídia é o gargalo, abaixo, é a interface.}
+\label{fig:interfaces}
+\end{figure}
+
+Um SATA 2.0/SAS-1 de 2004 emparelhado com o disco moderno aperta a interface a
+91,7\%, quase tanto quanto o PCIe 5.0 de 2019 emparelhado com o SSD moderno:
+quinze anos de diferença entre as duas gerações quase não aparecem no aperto
+que cada uma impõe à sua mídia. O mesmo disco fica de um lado ou do outro da
+fronteira conforme a geração de barramento que o Gerente de Armazenamento
+herdou do hardware instalado.
+
+Até aqui, interface e mídia trocam de papel sem que a ordem de grandeza da
+latência mude, porque são todas interfaces locais. Sair do barramento local
+para uma rede muda a escala inteira. Armazenamento em nuvem tem latência de
+dezenas a centenas de milissegundos quando os dados não ficam junto ao banco, o
+que o desqualifica como armazenamento subjacente de um SGBD
+(\cite{silberschatz2020}, p.~563). O piso dessa faixa já é 2,5 vezes o $t_S$ de
+4~ms do disco magnético, e o teto passa de cinquenta vezes: uma mídia
+perfeitamente comum, do outro lado de uma chamada de API, fica encoberta por
+uma interface cuja latência sozinha supera o pior caso de acesso aleatório de
+qualquer dispositivo tabulado aqui.
+
+Nem toda rede está nessa faixa, porém. Na outra ponta da escala, a InfiniBand
+entrega de 5~$\mu$s (SDR) a menos de 0,6~$\mu$s (HDR)
+(Tabela~\ref{tab:interfaces_b}), \emph{abaixo} do próprio $t_S$ de um SSD, de
+20 a 90~$\mu$s (\cite{silberschatz2020}, p.~693), em qualquer combinação das
+duas faixas: numa rede bem dimensionada a interface soma menos latência do que
+a mídia local já custa sozinha. Mover uma relação do disco local para
+armazenamento em rede é, portanto, escolher entre dois regimes separados por
+até quatro ordens de grandeza, e o que os separa é a arquitetura, não o tipo de
+mídia do outro lado.
+
+Há ainda um passo além da rede, e é onde a mídia deixa de estar conectada. A
+última pergunta do Gerente de Armazenamento é o que garante que os dados voltam
+quando o RAID inteiro se perde --- não um membro, o arranjo. Armazenamento
+não-volátil sobrevive a uma pane do sistema, mas não à do próprio disco;
+armazenamento \emph{estável}, cuja perda seria por definição impossível, só se
+aproxima replicando a informação em mídias com modos de falha independentes
+(\cite{silberschatz2020}, p.~804). O RAID é essa aproximação para o caso
+\textit{online} e não protege contra incêndio, inundação ou um sequestro de
+dados que criptografa todo volume montado. Contra esses, o mecanismo é o
+\textit{dump}: copiar periodicamente o banco inteiro para cópias em fita
+guardadas em local fisicamente seguro, de modo que blocos perdidos sejam
+restaurados a partir da cópia mais recente com o \textit{log} reaplicado dali
+em diante.
+
+O tempo de volta contraria a intuição construída pela comparação de tempo de
+\emph{acesso}. Reconstruir um disco de 30~TB dentro de um RAID, a 275~MB/s,
+leva 30,3~horas; restaurar o mesmo volume de um \textit{dump} em fita LTO-10, a
+400~MB/s (Tabela~\ref{tab:atual_b}), leva \textbf{20,8~horas} --- mais rápido,
+não mais lento, que a reconstrução do arranjo. Restaurar um \textit{dump} é
+leitura sequencial do início ao fim, o regime em que a fita nunca foi ruim: só
+o acesso aleatório a exclui do caminho \textit{online}. A biblioteca Qualstar
+Q80 poderia encurtar ainda mais esse tempo lendo vários cartuchos em paralelo,
+mas a fonte não declara quantas unidades a acompanham (nota~$\S$ da 
+Tabela~\ref{tab:atual_a}).
+
+Retenção legal pede ainda uma segunda propriedade, porque a desconexão física
+impede acesso remoto mas não impede que a mídia seja regravada enquanto estiver
+montada. É aí que entra o WORM: num CD-R ou DVD-R a
+imutabilidade é imposta pelo hardware da mídia, não por permissão de sistema
+operacional ou de SGBD, e nem um administrador comprometido nem um
+\textit{ransomware} com acesso de escrita ao volume montado alteram um bloco já
+gravado. Disco e SSD não oferecem essa garantia em circunstância nenhuma,
+porque toda célula de ambos é regravável por definição, e nenhuma outra linha
+da Tabela~\ref{tab:atual_a} reúne cópia fisicamente separada e mídia que se
+recusa a ser sobrescrita.
+% =====================================================================
+\section{Atualização da Tabela 16.1 (Elmasri \& Navathe)}
+\label{sec:tabela}
+% =====================================================================
+\subsection{Critérios de seleção dos dispositivos}
+\label{sec:criterios}
+
+O primeiro dos quatro critérios de escolha do produto que representa cada linha
+vem da própria Tabela 16.1, cuja nota declara
+que as capacidades ali se baseiam em ``unidades populares disponíveis
+comercialmente'': buscou-se o produto representativo de cada categoria, não o
+extremo do catálogo --- notando que \emph{popular} tem sentido diferente em
+cada linha, já que não existe biblioteca de fitas de mercado consumidor nem
+\textit{pen drive} de mercado corporativo. O segundo é disponibilidade
+verificada: exigiu-se listagem de varejo com estoque na data da consulta, o que
+na linha do \textit{pen drive} descartou dois produtos fora de linha, que
+constam do Apêndice~\ref{ap:fontes}. O
+terceiro é que cada linha corresponde a uma \emph{família} com pelo menos duas
+capacidades cotadas, porque a coluna de capacidade exige uma faixa e a de preço
+por gigabyte exige identificar o item exato que produziu o valor.
+
+O quarto é o nível de mercado: disco magnético, fita e biblioteca foram tomados
+em versão corporativa, que é onde essas categorias existem. A memória principal
+é o único caso em que as duas opções eram possíveis, e adotou-se módulo
+registrado com ECC, de servidor, porque a faixa da tabela original alcança
+1~TB, capacidade que não existe fora de configuração de servidor, e porque o
+preço por gigabyte implícito na linha de 2014 é cerca de 2,8 vezes o do varejo
+consumidor daquele ano --- a linha original já descrevia memória corporativa.
+Na linha do \textit{pen drive}, boa parte do que hoje se vende nesse formato é
+um SSD com ponte USB, e optou-se pelo produto que o fabricante classifica como
+\textit{flash drive}, para que as linhas de SSD e de \textit{pen drive} não
+passassem a medir a mesma tecnologia.
+
+\subsection{Cálculo do preço por gigabyte}
+\label{sec:calculo_preco}
+
+A coluna acrescentada é a razão entre o preço de um item e sua capacidade. O
+enunciado pede a métrica em \emph{kilobyte}; este trabalho a expressa em
+\emph{gigabyte}, unidade em que o mercado de armazenamento é cotado. A
+conversão é linear e exata ($1~\text{GB} = 10^{6}~\text{KB}$, mesma base
+decimal), de modo que nenhuma razão, múltiplo ou conclusão muda --- só a
+grandeza em que o número aparece.
+
+Uma regra decide qual item alimenta a razão: como o preço por gigabyte não é
+constante dentro de uma família,
+publica-se o \textbf{melhor valor da linha}, com a capacidade e o preço que o
+produziram indicados abaixo do resultado. A escolha não é neutra: comparada à
+faixa de ``unidades populares'' de 2014, ela empurra o resultado na direção
+de custo menor: onde este trabalho conclui que o preço caiu, parte da queda vem
+da regra; onde conclui que subiu, a regra atua contra a conclusão, que portanto
+é conservadora. O melhor valor também não cai na mesma posição em todas as
+linhas: supor que o item de maior capacidade é sempre o mais barato por
+gigabyte produziria erro de até 66\% em uma delas.
+
+Outra decide o que fica fora da razão. Disco óptico e fita não são legíveis
+sem um leitor que custa ordens de grandeza mais que a mídia, e somar os dois
+num único valor quebraria a razão, porque paga-se o leitor uma vez e a mídia
+muitas. O leitor é tratado como \textbf{custo fixo de entrada}, declarado ao
+lado da linha e fora do quociente; a Seção~\ref{sec:analise_tabelas} calcula a
+partir de que volume a fita compensa esse investimento.
+
+\subsection{A tabela original, para referência}
+
+A Tabela~\ref{tab:original} reproduz a Tabela 16.1 de \cite{elmasri2016}, na
+página 545, ao final da seção 16.1.1. Ela é a base que este trabalho atualiza.
+Note que \textbf{Capacity} e \textbf{Commodity Prices} são apresentados como
+\emph{faixas}, e não como valores de um produto único.
+
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{3.6cm} p{3.2cm} p{2.0cm} p{3.0cm} p{2.6cm}@{}}
+\toprule
+\textbf{Type} & \textbf{Capacity} & \textbf{Access Time} &
+\textbf{Max Bandwidth} & \textbf{Commodity Prices (2014)} \\
+\midrule
+\endfirsthead
+\bottomrule
+\caption{Tabela 16.1 original de \cite{elmasri2016}, p.~545 --- valores de 2014.}
+\label{tab:original} \\
+\multicolumn{5}{@{}p{15cm}@{}}{\footnotesize
+Capacidades baseadas em unidades populares disponíveis comercialmente em 2014;
+custos baseados em marketplaces \emph{commodity} on-line.} \\
+\endlastfoot
+Main Memory --- RAM        & 4 GB--1 TB          & 30 ns      & 35 GB/sec              & \$100--\$20K   \\
+Flash Memory --- SSD       & 64 GB--1 TB         & 50 $\mu$s  & 750 MB/sec             & \$50--\$600    \\
+Flash Memory --- USB stick & 4 GB--512 GB        & 100 $\mu$s & 50 MB/sec              & \$2--\$200     \\
+Magnetic Disk              & 400 GB--8 TB        & 10 ms      & 200 MB/sec             & \$70--\$500    \\
+Optical Storage            & 50 GB--100 GB       & 180 ms     & 72 MB/sec              & \$100          \\
+Magnetic Tape              & 2,5 TB--8,5 TB      & 10 s--80 s & 40--250 MB/sec         & \$2.5K--\$30K  \\
+Tape jukebox               & 25 TB--2.100.000 TB & 10 s--80 s & 250 MB/sec a 1,2 PB/sec & \$3K--\$1M+    \\
+\end{longtable}
+\end{footnotesize}
+
+\subsection{A tabela atualizada}
+
+% ---------------------------------------------------------------------
+%  PARTE 1 de 2 -- produto, capacidade e tempo de acesso
+% ---------------------------------------------------------------------
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{@{}p{3.3cm} p{5.2cm} p{3.3cm} p{2.4cm}@{}}
+
+
+\toprule
+\textbf{Tipo} & \textbf{Produto comercial (2026)} &
+\textbf{Capacidade} & \textbf{Tempo de acesso} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{@{}l}{\textit{Tabela \ref{tab:atual_a} --- continuação}} \\
+\toprule
+\textbf{Tipo} & \textbf{Produto} & \textbf{Capacidade} & \textbf{Tempo de acesso} \\
+\midrule
+\endhead
+
+\bottomrule
+\caption{Atualização da Tabela 16.1 --- parte 1 de 2: produto, capacidade e
+tempo de acesso.}
+\label{tab:atual_a} \\
+\multicolumn{4}{@{}p{15cm}@{}}{\footnotesize
+$\dagger$ Valor mantido da Tabela 16.1 original, por não ser publicado pelo
+fabricante. Vale para as sete linhas.\newline
+$\ddagger$ A Seagate publica a latência rotacional (4,16 ms), mas não o tempo
+médio de busca, de modo que o \textit{tempo de acesso} completo não é derivável.\newline
+$\S$ A fonte não declara quantos drives acompanham a biblioteca nem se a porta
+de entrada e saída ocupa slots; se ocupar, a capacidade nativa é de 2.100 TB.} \\
+\endlastfoot
+
+Main Memory --- RAM &
+Samsung DDR5 ECC RDIMM, família M321R (DDR5-4800) &
+16--96 GB & \herdado{30 ns} \\
+
+Flash Memory --- SSD &
+Samsung 9100 PRO (PCIe 5.0 $\times$4, NVMe 2.0) &
+1--8 TB & \herdado{50 $\mu$s} \\
+
+Flash Memory --- USB stick &
+SanDisk Extreme PRO USB-C &
+256 GB--2 TB & \herdado{100 $\mu$s} \\
+
+Magnetic Disk &
+Seagate Exos M (HAMR, 7200 rpm) &
+24--32 TB & \herdado{10 ms}\,\textsuperscript{$\ddagger$} \\
+
+Optical Storage &
+Verbatim M-DISC BDXL + gravador Pioneer BDR-X13U-S &
+100 GB por disco & \herdado{180 ms} \\
+
+Magnetic Tape &
+LTO-10 (Ultrium 10) &
+30 TB nativo; 75 TB a 2,5:1 & \herdado{10--80 s} \\
+
+Tape jukebox &
+Qualstar Q80 LTO-10, 80 slots &
+2.400 TB nativos\,\textsuperscript{$\S$} & \herdado{10--80 s} \\
+
+\end{longtable}
+\end{footnotesize}
+
+% ---------------------------------------------------------------------
+%  PARTE 2 de 2 -- banda, preco e preco/GB.  MESMA ORDEM de linhas.
+% ---------------------------------------------------------------------
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{@{}p{3.1cm} p{2.5cm} p{2.5cm} p{2.8cm} p{2.9cm}@{}}
+
+
+\toprule
+\textbf{Tipo} & \textbf{Banda máx. leitura} &
+\textbf{Banda máx. escrita} & \textbf{Commodity Prices (2026)} &
+\textbf{Preço / GB} \\
+\midrule
+\endfirsthead
+
+\multicolumn{5}{@{}l}{\textit{Tabela \ref{tab:atual_b} --- continuação}} \\
+\toprule
+\textbf{Tipo} & \textbf{Banda leitura} & \textbf{Banda escrita} & \textbf{Preço} &
+\textbf{Preço / GB} \\
+\midrule
+\endhead
+
+\bottomrule
+\caption{Atualização da Tabela 16.1 --- parte 2 de 2: largura de banda
+segregada, preço e razão preço/gigabyte.}
+\label{tab:atual_b} \\
+\multicolumn{5}{@{}p{15cm}@{}}{\footnotesize
+Preços em dólar americano, varejo on-line do mercado dos Estados Unidos,
+cotados em 05/09/2026. A razão preço/gigabyte adota $\mathrm{GB}=10^{9}$ bytes (equivalente a $\mathrm{KB}=1.000$ bytes, mesma base decimal);
+na linha de RAM, comercializada em base 2, a capacidade é convertida para bytes
+decimais antes da divisão. $\mathrm{MB/s}=10^{6}$ bytes por segundo. Cada
+célula da última coluna indica, abaixo do resultado, a capacidade e o preço que
+o produziram. Na linha do disco magnético a taxa publicada varia com a
+capacidade: 275 MB/s no modelo de 30 TB, que é o adotado na razão
+preço/gigabyte, e 285 MB/s no de 32 TB. Fontes de todos os valores no
+Apêndice~\ref{ap:fontes}.\newline
+\textsuperscript{a} Valor de \textit{datasheet}, de pico e não sustentado.\newline
+\textsuperscript{b} Taxa não segregada entre leitura e escrita pelo fabricante.\newline
+\textsuperscript{c} A razão usa o menor preço \textbf{com estoque}, e não o
+menor da faixa, que se encontrava em espera de reposição.\newline
+\textsuperscript{d} Preço da mídia apenas. O leitor é custo fixo de entrada,
+fora da razão: gravador Blu-ray \$230,00; unidade LTO-10 \$17.566,00.\newline
+\textsuperscript{e} O fabricante não publica velocidade de leitura para
+nenhum formato.\newline
+\textsuperscript{f} Biblioteca carregada --- chassi mais os cartuchos que
+produzem a capacidade declarada. A banda é publicada por unidade de fita, pelo
+motivo da nota $\S$ da Tabela~\ref{tab:atual_a}.} \\
+\endlastfoot
+
+Main Memory --- RAM &
+38,4 GB/s\textsuperscript{b} & --- &
+\$472,90--\$3.139,49 &
+$27{,}526$ \newline {\scriptsize 16 GiB (17,18 GB) --- \$472,90} \\
+
+Flash Memory --- SSD &
+14.700--14.800 MB/s\textsuperscript{a} &
+13.300--13.400 MB/s\textsuperscript{a} &
+\$249,99--\$2.655,89 &
+$0{,}20000$ \newline {\scriptsize 2 TB --- \$399,99} \\
+
+Flash Memory --- USB stick &
+1.000 MB/s\textsuperscript{a} & 900 MB/s\textsuperscript{a} &
+\$149,95--\$364,50 &
+$0{,}18225$ \newline {\scriptsize 2 TB --- \$364,50} \\
+
+Magnetic Disk &
+275 MB/s\textsuperscript{b} & --- &
+\$843,99--\$2.250,00\textsuperscript{c} &
+$0{,}059333$ \newline {\scriptsize 30 TB --- \$1.779,99} \\
+
+Optical Storage &
+não publicado\textsuperscript{e} & 27 MB/s (6x) &
+\$12,70--\$14,99 por disco\textsuperscript{d} &
+$0{,}12704$ \newline {\scriptsize 100 GB --- \$12,70} \\
+
+Magnetic Tape &
+400 MB/s\textsuperscript{b} & --- &
+\$263,00--\$498,95 por cartucho\textsuperscript{d} &
+$0{,}0091667$ \newline {\scriptsize 30 TB --- \$275,00} \\
+
+Tape jukebox &
+400 MB/s por unidade\textsuperscript{f} & --- &
+\$37.833,00--\$54.327,00\textsuperscript{f} &
+$0{,}022636$ \newline {\scriptsize 2.400 TB --- \$54.327,00} \\
+
+\end{longtable}
+\end{footnotesize}
+
+\subsection{Análise das tabelas}
+\label{sec:analise_tabelas}
+
+As leituras abaixo partem dos sete produtos e das cotações únicas descritos na
+Seção~\ref{sec:metodologia}: uma amostra documentada, coletada num único
+intervalo de dias, não um censo do mercado de armazenamento. Onde o texto
+generaliza além dessa amostra, a fonte externa que sustenta a generalização
+está citada.
+
+\paragraph{A tabela é uma fotografia tirada durante um choque de oferta.}
+O mercado de armazenamento atravessa um aperto de oferta puxado pela construção
+de infraestrutura para inteligência artificial, e os números de 2026 precisam
+ser lidos com essa ressalva. A Western Digital declarou estar esgotada de
+discos rígidos para todo o ano de 2026, com acordos já firmados para 2027 e
+2028, e os preços de disco subiram em média 46\% desde setembro de 2025; em
+memória, conjuntos DDR5 de 32~GB que custavam perto de US\$~100 passaram à
+faixa de US\$~400, com previsão de alívio só em 2027. O efeito aparece dentro
+dos próprios dados coletados: para um mesmo código de produto de disco rígido,
+o maior preço encontrado está 88\% acima do menor, e a diferença acompanha a
+disponibilidade --- o mais baixo estava em espera de reposição, o mais alto
+tinha estoque.
+
+\paragraph{Variação de preço desde 2014.}
+A Tabela~\ref{tab:variacao} compara o menor preço por gigabyte implícito na
+tabela original com o menor obtido em 2026, em valores nominais e corrigidos
+pelo CPI-U --- melhor caso dos dois lados, para que a régua seja a mesma. Como
+estabelecido na Seção~\ref{sec:metodologia}, ela vale para quatro das sete
+linhas.
+\begin{footnotesize}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{Linha} & \textbf{2014} & \textbf{2014 corrigido} & \textbf{2026} &
+\textbf{Variação real} \\
+\midrule
+Main Memory --- RAM        & 18,190 & 25,657 & 27,526 & $+7{,}3\%$ \\
+Magnetic Disk              & 0,0625 & 0,0882 & 0,0593 & $-32{,}7\%$ \\
+Flash Memory --- USB stick & 0,3906 & 0,5510 & 0,1823 & $-66{,}9\%$ \\
+Flash Memory --- SSD       & 0,6000 & 0,8463 & 0,2000 & $-76{,}4\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Preço por gigabyte, em dólares americanos. A coluna \emph{2014
+corrigido} traz o valor de 2014 em dólares de 2026, pelo CPI-U (fator 1,4105).
+Comparação entre os melhores casos de cada ano. Na linha da memória vale a
+conversão de base 2 da Seção~\ref{sec:metodologia} \textbf{nos dois lados}: o
+``1 TB'' de 2014 é 1 TiB, ou 1.099,5 GB. Sob capacidade anunciada nos dois
+lados, o resultado seria $+4{,}8\%$: a alta real não depende da convenção
+adotada, só sua magnitude.}
+\label{tab:variacao}
+\end{table}
+\end{footnotesize}
+
+\paragraph{A memória principal é a única linha que não ficou mais barata.}
+Corrigido pela inflação, seu preço por gigabyte subiu 7,3\% em doze anos; em
+valores nominais, 51,3\%. Todas as demais linhas comparáveis caíram, e o SSD
+caiu mais de três quartos. O resultado não é artefato do recorte de memória
+enterprise usado na tabela: tomando memória de consumo dos dois lados
+(US\$~7,07 por gigabyte em 2014 contra cerca de US\$~12,50 num conjunto DDR5
+corrente), a alta real é de 25,4\%, ainda maior --- dois pontos de preço, não
+uma amostragem do mercado de memória, mas na mesma direção do achado
+principal. Nem depende da regra de cálculo, que trabalha
+\emph{contra} esta conclusão: a coluna publica o melhor preço por gigabyte de
+cada família (\S\ref{sec:calculo_preco}), e ainda assim o melhor caso de 2026 é
+mais caro que o de 2014. O achado contraria a própria fonte que este trabalho
+atualiza: na mesma página da Tabela 16.1, \cite{elmasri2016} escreve que ``o
+custo do armazenamento em geral vem caindo em todos os níveis desta
+hierarquia''. A consequência disso para o dimensionamento do \textit{buffer
+pool} é o assunto da Seção~\ref{sec:impacto}.
+
+\paragraph{O disco magnético caiu, mas caiu pouco.}
+Um terço em doze anos é um recuo modesto para armazenamento; o SSD, no mesmo
+período, caiu mais que o dobro disso. Em valores nominais a queda do disco é de
+apenas 5,1\%, e o contraste entre as duas leituras mostra por que a correção
+monetária importa: sem ela o disco pareceria estagnado, com ela aparece como a
+mais lenta das quedas. O par SSD--disco muda de sentido por causa dessa
+diferença: em 2014, comprar a latência do SSD em vez da do disco custava 9,6
+vezes mais por gigabyte; em 2026 custa 3,4 vezes, com a mesma vantagem de
+latência de duas ordens de grandeza.
+
+\paragraph{O vocabulário dos fabricantes mudou, e duas colunas sentem.}
+O tempo de acesso é integralmente herdado de 2014, nas sete linhas, e não por
+falta de busca: o SSD examinado publica IOPS aleatórios, de 1,85 a 2,6 milhões,
+e nenhuma latência; o disco magnético publica a latência rotacional e a taxa
+sustentada, mas não o tempo médio de busca, sem o qual o tempo de acesso
+completo não se calcula, ausência verificada também na geração anterior da
+mesma família, de modo que não é omissão recente. A banda segregada entre
+leitura e escrita existe em apenas três das sete linhas: SSD, \textit{pen
+drive} e armazenamento óptico. Nos dois casos a granularidade com que os
+fabricantes descrevem desempenho não é a que a Tabela 16.1 pressupunha, e o que
+a primeira ausência faz com o modelo de custo de um otimizador está na
+Seção~\ref{sec:custoio}.
+
+\paragraph{A latência do disco não mudou; o tempo de varredura triplicou.}
+Os 4,16~ms publicados são exatamente a meia rotação a 7.200~rpm, e portanto
+idênticos aos de 2014, já que essa rotação é padrão da classe há mais de duas
+décadas. Todo o ganho do disco magnético no período veio de densidade e de taxa
+sequencial, nenhum de latência, e a combinação produz um efeito que a tabela
+não mostra diretamente. Um disco de 8~TB a 200~MB/s, como o da tabela original,
+é percorrido por inteiro em 11,1~horas; o de 32~TB de hoje, a 285~MB/s, em
+31,2~horas. A capacidade cresceu quatro vezes, a taxa sequencial 1,4 vez, e o
+tempo de varredura 2,8 vezes.
+
+\paragraph{Duas categorias em retirada.}
+Em duas linhas a dificuldade não foi obter o dado, e sim encontrar produto. O
+armazenamento óptico profissional está sendo desmontado por seus próprios
+fabricantes: a Sony descontinuou o \textit{Optical Disc Archive} e anunciou o
+fim gradual da produção de Blu-ray graváveis, e a Pioneer, fabricante do
+gravador adotado aqui, registra em seu site o fim da comercialização de
+unidades ópticas. A mídia BDXL continua disponível, e por isso a linha pôde ser
+preenchida, mas com equipamento cujo fabricante saiu da categoria. Já o
+\textit{pen drive} de alto desempenho foi absorvido pelo SSD, a ponto de
+fabricantes classificarem seus modelos como \textit{solid state flash drive}; o
+que restou como \textit{pen drive} tradicional ficou em torno de 200~MB/s e
+frequentemente não publica taxa de escrita.
+
+\paragraph{A fita é a mais barata, depois de paga a entrada.}
+O cartucho LTO-10 tem o menor preço por gigabyte da tabela, cerca de 6,5 vezes
+abaixo do disco magnético. Isolado, o número engana: a unidade que lê o
+cartucho custa cerca de 64 vezes o preço dele. Tratando o leitor como custo
+fixo de entrada, a fita só fica mais barata que o disco a partir de
+\textbf{doze cartuchos, ou 360~TB}; se o preço do disco não estivesse inflado
+pelo aperto de oferta, o ponto de equilíbrio subiria para cerca de 35
+cartuchos, mais de 1~PB. O cálculo responde à pergunta de custo de
+\emph{arquivamento}, não a uma comparação geral entre as duas tecnologias.
+
+\section{Comparação entre interfaces de conexão}
+\label{sec:interfaces}
+% =====================================================================
+\subsection{Tabelas comparativas}
+
+As 31 linhas seguem a lista do enunciado, uma por revisão de especificação, e
+estão divididas em duas tabelas ligadas pela primeira coluna e na mesma ordem:
+a parte 1 identifica cada interface e a situa na camada a que pertence, a parte
+2 traz desempenho e alcance. As especificações vêm dos respectivos órgãos
+normalizadores sempre que foi possível obtê-las: USB-IF
+\cite{usbif_usb20,usbpg_usb4v2}, SATA-IO \cite{sataio_rev30,sataio_esata},
+comitê T10 \cite{t10_hotswap}, NVM Express \cite{nvme10}, FCIA
+\cite{fcia_64gfc}, IETF \cite{ietf_iscsi,ietf_fcip} e IBTA \cite{ibta_roadmap}.
+Onde a norma é paga ou exige associação, o dado veio de documentação
+secundária, declarada como tal no Apêndice~\ref{ap:fontes}.
+
+A coluna \textbf{camada} é acréscimo do grupo. O enunciado reúne sob o rótulo
+de ``interface'' objetos de naturezas diferentes (barramentos, protocolos,
+fatores de forma, um adaptador e transportes sobre rede) e a coluna torna essa
+diferença visível, além de explicar por que sete linhas não têm taxa própria:
+um fator de forma ou um adaptador não transmite nada por si.
+
+Toda taxa aparece em duas colunas,
+sinalização e pós-codificação, pela razão explicada na análise adiante
+(\S\ref{sec:analise_interfaces}). Portabilidade é derivada de dois fatos de
+norma (a norma prever troca a quente e prever conector externo), e não de
+impressão de mercado. E onde o padrão especifica taxa por pista, como PCIe e
+InfiniBand, publica-se o valor por pista, porque a largura de enlace usual é
+configuração e não propriedade da norma.
+
+% ---------------------------------------------------------------------
+%  PARTE 1 de 2 -- identificacao, camada e portabilidade
+% ---------------------------------------------------------------------
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}p{2.4cm} p{1.4cm} p{3.4cm} p{2.2cm} p{2.0cm} p{1.5cm}@{}}
+
+\toprule
+\textbf{Interface} & \textbf{Ano} & \textbf{Camada} &
+\textbf{Serial / Paralela} & \textbf{Hot-plug / con.\ ext.} &
+\textbf{Portab.} \\
+\midrule
+\endfirsthead
+
+\multicolumn{6}{@{}l}{\textit{Tabela \ref{tab:interfaces_a} --- continuação}} \\
+\toprule
+\textbf{Interface} & \textbf{Ano} & \textbf{Camada} & \textbf{Ser. / Par.} &
+\textbf{Hot-plug / ext.} & \textbf{Portab.} \\
+\midrule
+\endhead
+
+\bottomrule
+\caption{Interfaces de conexão --- parte 1 de 2: identificação, camada e
+portabilidade.}
+\label{tab:interfaces_a} \\
+\multicolumn{6}{@{}p{15cm}@{}}{\footnotesize
+\textbf{Portabilidade é derivada, não coletada.} \textit{Alta} = a norma prevê
+troca a quente \textbf{e} conector externo; \textit{Média} = apenas um dos
+dois; \textit{Baixa} = nenhum. Linhas que não são interfaces herdam a
+portabilidade daquilo que carregam ou adaptam.} \\
+\endlastfoot
+
+USB 1.x & 1996/1998 & Barramento local & Serial & sim / sim & Alta \\
+USB 2.0 & 2000 & Barramento local & Serial & sim / sim & Alta \\
+USB 3.0 & 2008 & Barramento local & Serial & sim / sim & Alta \\
+USB 3.1 & 2013 & Barramento local & Serial & sim / sim & Alta \\
+USB 3.2 & 2017 & Barramento local & Serial & sim / sim & Alta \\
+USB4 v1.0 & 2019 & Barramento local & Serial & sim / sim & Alta \\
+USB4 v2.0 & 2022 & Barramento local & Serial & sim / sim & Alta \\
+\addlinespace[2pt]
+SCSI paralelo & 1986--2002 & Barramento local & \textbf{Paralela} & não / sim & Média \\
+SAS-1 & 2004 & Barramento local & Serial & sim / sim & Alta \\
+SAS-2 & 2010 & Barramento local & Serial & sim / sim & Alta \\
+SAS-3 & 2014 & Barramento local & Serial & sim / sim & Alta \\
+\addlinespace[2pt]
+SATA 1.0 & 2003 & Barramento local & Serial & sim / não & Média \\
+SATA 2.0 & 2004 & Barramento local & Serial & sim / não & Média \\
+SATA 3.0 & 2009 & Barramento local & Serial & sim / não & Média \\
+NL-SAS & --- & Classe de dispositivo --- não é interface & Serial (usa SAS) & sim / sim & Alta \\
+\addlinespace[2pt]
+eSATA & 2004 & Fator de forma / conector & Serial & sim / sim & Alta \\
+SATA Express & 2013 & Fator de forma / conector & Serial & sim / não & Média \\
+\addlinespace[2pt]
+PCIe Gen 3 & 2010 & Barramento local & Serial & opcional / não & Baixa \\
+PCIe Gen 4 & 2017 & Barramento local & Serial & opcional / não & Baixa \\
+PCIe Gen 5 & 2019 & Barramento local & Serial & opcional / não & Baixa \\
+\addlinespace[2pt]
+NVMe & 2011 & Protocolo / conjunto de comandos & não se aplica & herda & herda \\
+M.2 & 2013 & Fator de forma & Serial (o que carregar) & não / não & Baixa \\
+U.2 & 2015 & Fator de forma / conector & Serial (o que carregar) & sim / não & Média \\
+\addlinespace[2pt]
+FireWire 400 & 1995 & Barramento local & Serial & sim / sim & Alta \\
+FireWire 800 & 2002 & Barramento local & Serial & sim / sim & Alta \\
+HBA & --- & Adaptador --- não é interface & não se aplica & herda & herda \\
+\addlinespace[2pt]
+iSCSI & 2004 & Protocolo + transporte em rede & Serial (herda da rede) & sim / sim & Alta \\
+Fibre Channel & 1997--2016 & Transporte sobre rede & Serial & sim / sim & Alta \\
+FCIP & 2004 & Protocolo + transporte em rede & Serial (herda da rede) & sim / sim & Alta \\
+FCoE & 2009 & Protocolo + transporte em rede & Serial (herda da rede) & sim / sim & Alta \\
+InfiniBand & 2001--2022 & Transporte sobre rede & Serial & sim / sim & Alta \\
+
+\end{longtable}
+\end{footnotesize}
+
+% ---------------------------------------------------------------------
+%  PARTE 2 de 2 -- taxas, latencia e alcance.  MESMA ORDEM de linhas.
+% ---------------------------------------------------------------------
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}p{2.4cm} p{2.9cm} p{2.9cm} p{1.9cm} p{3.4cm}@{}}
+
+\toprule
+\textbf{Interface} & \textbf{Taxa de sinalização\textsuperscript{a}} &
+\textbf{Taxa pós-codificação\textsuperscript{a}} & \textbf{Latência} &
+\textbf{Distância máx.} \\
+\midrule
+\endfirsthead
+
+\multicolumn{5}{@{}l}{\textit{Tabela \ref{tab:interfaces_b} --- continuação}} \\
+\toprule
+\textbf{Interface} & \textbf{Sinalização} & \textbf{Pós-codificação} &
+\textbf{Latência} & \textbf{Distância} \\
+\midrule
+\endhead
+
+\bottomrule
+\caption{Interfaces de conexão --- parte 2 de 2: taxas, latência e alcance.
+Todas as taxas em MB/s.}
+\label{tab:interfaces_b} \\
+\multicolumn{5}{@{}p{15cm}@{}}{\footnotesize
+\textsuperscript{a} \textbf{Todas as taxas em MB/s = $10^6$ bytes/s}, nunca em
+bits. A coluna \textit{sinalização} é o valor da norma dividido por 8; a
+\textit{pós-codificação} desconta o custo do código de linha. A razão das duas
+colunas está explicada logo adiante.\newline
+\textsuperscript{b} \textit{Não publicada:} nenhum órgão normalizador publica
+latência de enlace para esta interface.\newline
+\textsuperscript{c} A linha não é um enlace --- é protocolo, fator de forma,
+adaptador ou transporte encapsulado --- e a taxa é de quem ela carrega, adapta
+ou atravessa.} \\
+\endlastfoot
+
+USB 1.x & 1,5 (12 Mbit/s FS) & 1,5 & n.p.\textsuperscript{b} & 5 m/segmento; $\sim$30 m com hubs \\
+USB 2.0 & 60 (480 Mbit/s) & 60 & n.p.\textsuperscript{b} & 5 m/segmento; $\sim$30 m com hubs \\
+USB 3.0 & 625 (5 Gbit/s) & 500 (8b/10b) & n.p.\textsuperscript{b} & não fixada; $\sim$3 m em cobre \\
+USB 3.1 & 1.250 (10 Gbit/s) & 1.212,1 (128b/132b) & n.p.\textsuperscript{b} & não fixada \\
+USB 3.2 & 2.500 (20 Gbit/s) & 2.424,2 (128b/132b) & n.p.\textsuperscript{b} & não fixada \\
+USB4 v1.0 & 5.000 (40 Gbit/s) & 4.848,5 (128b/132b) & n.p.\textsuperscript{b} & 0,8 m em cabo passivo \\
+USB4 v2.0 & 10.000 (80 Gbit/s) & não encontrado & n.p.\textsuperscript{b} & 0,8 m em cabo passivo \\
+\addlinespace[2pt]
+SCSI paralelo & --- & 5--320 & n.p.\textsuperscript{b} & 25 m HVD; 12 m LVD; 3 m SE \\
+SAS-1 & 375 (3 Gbit/s) & 300 (8b/10b) & n.p.\textsuperscript{b} & 10 m \\
+SAS-2 & 750 (6 Gbit/s) & 600 (8b/10b) & n.p.\textsuperscript{b} & 10 m \\
+SAS-3 & 1.500 (12 Gbit/s) & 1.200 (8b/10b) & n.p.\textsuperscript{b} & 10 m \\
+\addlinespace[2pt]
+SATA 1.0 & 187,5 (1,5 Gbit/s) & 150 (8b/10b) & n.p.\textsuperscript{b} & 1 m \\
+SATA 2.0 & 375 (3 Gbit/s) & 300 (8b/10b) & n.p.\textsuperscript{b} & 1 m \\
+SATA 3.0 & 750 (6 Gbit/s) & 600 (8b/10b) & n.p.\textsuperscript{b} & 1 m \\
+NL-SAS & herda de SAS & herda de SAS & n.p.\textsuperscript{b} & 10 m \\
+\addlinespace[2pt]
+eSATA & 187,5--375 & 150--300 (8b/10b) & n.p.\textsuperscript{b} & 2 m, cabo blindado \\
+SATA Express & 1.250--2.000 & 1.000--1.969 & n.p.\textsuperscript{b} & não encontrada \\
+\addlinespace[2pt]
+PCIe Gen 3 & 1.000 por pista & 984,6 (128b/130b) & n.p.\textsuperscript{b} & sem cabo na norma \\
+PCIe Gen 4 & 2.000 por pista & 1.969,2 (128b/130b) & n.p.\textsuperscript{b} & sem cabo na norma \\
+PCIe Gen 5 & 4.000 por pista & 3.938,5 (128b/130b) & n.p.\textsuperscript{b} & sem cabo na norma \\
+\addlinespace[2pt]
+NVMe & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & herda do PCIe \\
+M.2 & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & interno à placa \\
+U.2 & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & baia interna ao gabinete \\
+\addlinespace[2pt]
+FireWire 400 & 50 (400 Mbit/s nom.) & 49,152 & n.p.\textsuperscript{b} & 4,5 m/salto; 72 m encadeado \\
+FireWire 800 & 122,88 ($\sim$983 Mbaud) & 98,304 (8b/10b) & n.p.\textsuperscript{b} & 4,5 m cobre; 100 m óptica \\
+HBA & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & herda do transporte \\
+\addlinespace[2pt]
+iSCSI & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & sem limite --- roteável em IP \\
+Fibre Channel & 132,8--3.506,2 & 106,2--3.400,0 & n.p.\textsuperscript{b} & óptica; por velocidade \\
+FCIP & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & sem limite --- roteável em IP \\
+FCoE & sem taxa própria\,\textsuperscript{c} & sem taxa própria\,\textsuperscript{c} & n.p.\textsuperscript{b} & datacenter --- camada 2 \\
+InfiniBand & 312,5--13.281,2 por pista & 250--12.500 por pista & \textbf{5 $\mu$s a $<$0,6 $\mu$s} & 10 m cobre; 10 km óptica \\
+
+\end{longtable}
+\end{footnotesize}
+
+% ---------------------------------------------------------------------
+%  Tabela auxiliar -- geracoes do Fibre Channel
+% ---------------------------------------------------------------------
+O Fibre Channel ocupa uma única linha na tabela acima, como as demais
+famílias, mas é o caso em que o nome da geração menos informa sobre a taxa
+real --- e em que o código de linha muda dentro da própria família. A
+Tabela~\ref{tab:fc_geracoes} abre as seis gerações \cite{fcia_64gfc}.
+
+\begin{footnotesize}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}l l l r r r@{}}
+\toprule
+\textbf{Geração} & \textbf{Ano} & \textbf{Codificação} &
+\textbf{Sinalização} & \textbf{Pós-cod.} & \textbf{Publicado} \\
+\midrule
+1GFC  & 1997 & 8b/10b   &   132,8 &   106,25 &   100 \\
+2GFC  & 2001 & 8b/10b   &   265,6 &   212,50 &   200 \\
+4GFC  & 2005 & 8b/10b   &   531,2 &   425,00 &   400 \\
+8GFC  & 2008 & 8b/10b   & 1.062,5 &   850,00 &   800 \\
+16GFC & 2011 & 64b/66b  & 1.753,1 & 1.700,00 & 1.600 \\
+32GFC & 2016 & 64b/66b  & 3.506,2 & 3.400,00 & 3.200 \\
+\bottomrule
+\end{tabular}
+\caption{Gerações do Fibre Channel, em MB/s. A coluna \textit{publicado} é o
+\textit{throughput} \textbf{por sentido}, já descontado o enquadramento. O
+\textit{speedmap} oficial da FCIA \cite{fcia_speedmap} lista o dobro desses
+valores --- 200 MB/s no 1GFC, 3.200 no 16GFC ---, que só podem ser a soma dos
+dois sentidos do enlace \textit{full-duplex}: a taxa de sinalização da coluna
+anterior limita um sentido a 132,8 MB/s no 1GFC.}
+\label{tab:fc_geracoes}
+\end{table}
+\end{footnotesize}
+
+\paragraph{O recorte desta tabela.}
+As seis gerações acima são as de pista única com codificação NRZ, de 1GFC a
+32GFC. A família prossegue: o 64GFC é de pista única com PAM-4, e o 128GFC e o
+256GFC são agregações de quatro pistas das duas gerações anteriores --- o
+128GFC são quatro pistas de 28,05 Gbaud, a mesma taxa de linha do 32GFC
+\cite{fcia_speedmap}. As três ficam fora porque nenhuma acrescenta taxa
+\emph{por pista}, que é a grandeza da comparação.
+
+O nome da geração admite quatro leituras, e três delas circulam como se fossem
+a mesma. No 1GFC: 125~MB/s para quem divide o nome por 8; 132,8~MB/s de
+sinalização; 106,25~MB/s depois do 8b/10b; e 100~MB/s por sentido, que é o
+valor de referência da Fibre Channel, já descontado o enquadramento. Dividir o
+nome por 8 erra em 25\% contra o valor divulgado.
+\subsection{Análise}
+\label{sec:analise_interfaces}
+
+Antes de comparar qualquer linha, é preciso dizer por que a taxa aparece em
+duas colunas. Toda interface serial transmite mais bits do que os dados que
+carrega, para que o receptor recupere o relógio a partir do próprio sinal. Daí
+notações como \textit{8b/10b}: cada 8 bits de dado viram 10 bits transmitidos,
+e a diferença é a sobrecarga. O custo não é uniforme: 20\% no 8b/10b do SATA e
+do SAS, 3\% no 128b/132b do USB, 1,5\% no 128b/130b do PCIe, treze vezes menos
+imposto de uma ponta à outra da tabela. Uma coluna só apagaria essa
+progressão, e apagaria em direções opostas conforme a interface. A SATA-IO
+\cite{sataio_rev30} divulga os 600~MB/s do SATA 3.0, isto é, o valor
+\emph{depois} da codificação, e os 750~MB/s de sinalização não são publicados
+por ninguém; no USB a procedência é a inversa. A mistura das duas convenções
+não é particularidade de página de fabricante: \cite{silberschatz2020} publica,
+na mesma frase, o SATA em megabytes já descontada a codificação e o SAS em
+gigabits de sinalização (p.~562).
+
+Lidas em conjunto, as duas tabelas não descrevem uma escala de ``melhor para
+pior''. Descrevem três decisões independentes que um comitê de normalização
+toma ao definir uma interface, e que as colunas separam sem dizer isso
+explicitamente: em que camada a interface vive, quanto ela entrega por fio
+depois de pagar a codificação de linha, e o que sacrifica em troca: alcance,
+portabilidade, ou as duas. Entender uma interface é saber em qual dessas
+perguntas ela foi otimizada, e a comparação só faz sentido dentro da mesma
+camada.
+
+A camada é a primeira pergunta porque é a que se perde com mais facilidade.
+Sete das 31 linhas não são interfaces: NVMe é protocolo \cite{nvme10}, M.2 e
+U.2 são fatores de forma, HBA é adaptador, e iSCSI, FCIP e FCoE encapsulam
+armazenamento sobre rede: nenhum transmite nada por si, e cada um herda
+taxa, alcance e portabilidade daquilo que carrega ou atravessa. O recorte do
+enunciado é bem mais largo que o da bibliografia que ele indica, cuja seção
+sobre interfaces de armazenamento nomeia sete, e a confusão entre interface e
+classe de dispositivo aparece na própria bibliografia, na equivalência entre
+SATA e NL-SAS discutida na Seção~\ref{sec:consideracoes}.
+
+Portabilidade, a segunda pergunta, é uma meta que a norma fixa antes de
+desenhar o resto, e não um imposto que a velocidade cobra. As três gerações de SAS
+são classificadas como portabilidade \textit{Alta} mesmo depois de a SAS-3
+chegar a 1.200~MB/s pós-codificação, o dobro dos 600~MB/s do SATA 3.0, e sem
+perder \textit{hot-plug} nem conector externo. É o SAS que
+\cite{silberschatz2020} descreve como interface ``tipicamente usada apenas em
+servidores'' (p.~562), e é para esse mercado que o \textit{hot-plug} importa:
+``a troca a quente reduz o tempo médio de reparo, já que a substituição de um
+disco não precisa esperar um momento em que o sistema possa ser desligado'', em
+sistemas que rodam ``24 $\times$ 7'', sem janela para parar (p.~575). Perder troca a quente não era opção para quem define o SAS.
+Já a PCIe, que na geração mais recente da tabela entrega 3.938,5~MB/s por pista
+(mais do triplo da SAS-3, e isso antes de multiplicar pelo número de pistas),
+nunca precisou prever conector externo nem troca a quente: a norma não
+define sequer um cabo, porque o alvo é o \textit{slot} interno de uma máquina
+que se assume desligável para manutenção. As duas famílias não estão em pontos
+diferentes da mesma escala; respondem a perguntas diferentes.
+
+O terceiro sacrifício aparece quando se cruza codificação com alcance. Em
+cobre, a distância encolhe conforme a taxa cresce (25~m no SCSI paralelo, 10~m
+no SAS, 5~m no USB 2.0, 1~m no SATA interno, 0,8~m no USB4) e a PCIe encerra a
+curva sem cabo nenhum, porque a atenuação cresce com frequência e com
+comprimento. Nenhuma linha da tabela combina sinalização alta, alcance de
+vários metros em cobre \emph{e} código de linha caro: quem preservou metros
+ficou no 8b/10b, e quem foi atrás de sinalização muito mais alta encurtou o
+alcance a um traço de placa e trocou para um código barato, porque a sobrecarga
+se multiplica por pista e por até dezesseis pistas. As duas famílias que precisavam das duas ao mesmo
+tempo não resolveram isso em cobre: a InfiniBand foi à fibra, a 10~km, e o
+iSCSI e o FCIP abandonaram a própria noção de alcance de interface,
+encapsulando os mesmos comandos num protocolo já roteável. O FCoE é o
+contraexemplo que confirma a regra: herdou a onipresença do Ethernet, mas não a
+roteabilidade do IP, e ficou preso à camada 2 e ao datacenter.
+
+Vale um último caso, porque é o mais fácil de confundir com desempenho. SATA
+interno e eSATA \cite{sataio_esata} têm a mesma eletrônica, as mesmas taxas e o
+mesmo protocolo, e recebem rótulos diferentes porque só o conector muda: a
+SATA-IO especifica 5.000 ciclos de inserção no externo contra 50 no interno, e
+cinquenta ciclos são, sozinhos, prova de que aquele conector não foi projetado
+para ser removido. M.2 e U.2 repetem o padrão (mesmo PCIe, mesmas quatro
+pistas, mesmo NVMe) e se separam porque um é preso por um parafuso e o outro
+vive numa baia.
+
+A latência não entra nessa barganha, e é isso que a torna um resultado e não
+uma lacuna. Codificação, alcance e portabilidade são metas que o comitê
+distribui: uma cede para que a outra suba. Latência de enlace não
+aparece nessa distribuição em trinta das 31 linhas simplesmente porque nenhuma
+delas foi projetada para que essa grandeza fosse pequena; a única que foi, a
+InfiniBand \cite{ibta_roadmap}, é também a única que a publica como
+especificação, de 5~$\mu$s no SDR a menos de 0,6~$\mu$s no HDR. Nas outras
+trinta a latência é consequência da implementação, não propriedade do padrão. É
+o mesmo fenômeno da coluna \textit{tempo de acesso} da
+Tabela~\ref{tab:atual_a}: a grandeza que se pedia deixou de ser publicada por
+quem fabrica.
+
+% =====================================================================
+\section{Conclusão}
+\label{sec:conclusao}
+% =====================================================================
+
+Doze anos separam a Tabela 16.1 original deste levantamento, e a hierarquia que
+ela descreve não se moveu de um jeito só. É essa falta de uniformidade, e não
+uma tendência única de queda de preço ou de ganho de desempenho, que o trabalho
+tem a entregar ao Gerente de Armazenamento. As conclusões abaixo valem para os
+sete produtos e as 31 linhas de interface desta amostra documentada
+(\S\ref{sec:metodologia}), não para o mercado de armazenamento como um todo.
+
+Nesta amostra, a memória parou de ser a resposta barata. Das quatro linhas em
+que a comparação com 2014 é legítima (\S\ref{sec:metodologia}), três caíram de
+preço por gigabyte em termos reais, o SSD mais de três quartos, e só a memória
+principal subiu (Tabela~\ref{tab:variacao}) --- o oposto do que a própria fonte
+deste trabalho afirma na mesma página da tabela que ele atualiza. Se o padrão
+se confirmar fora desta amostra, aumentar o \textit{buffer pool} deixa de ser a
+manobra barata para absorver pressão de entrada e saída.
+
+Nos produtos comparados aqui, o gargalo entre disco e SSD trocou de lado, mas
+não parece ser propriedade de nenhum dos dois: é do par dispositivo--interface.
+O mesmo disco fica de um lado ou do outro dessa fronteira conforme a geração de
+barramento que o Gerente de Armazenamento herdou do hardware instalado
+(Figura~\ref{fig:interfaces}).
+
+A latência do disco não andou, mas a janela de exposição do RAID, sim. A
+rotação de 7.200~rpm é a mesma de 2014; o que cresceu foi a capacidade, e com
+ela o tempo de percorrer o dispositivo inteiro, que é o piso do tempo de
+reconstrução de um membro. Só por isso o tempo médio até perda de dados cai a
+um terço (\S\ref{sec:analise_tabelas}). Nível de redundância e reserva imediata
+deixaram de ser decisão de custo e passaram a ser decisão de exposição.
+
+A fita compensa o disco a partir de um volume, não sempre: tratando o leitor
+como custo fixo de entrada, só a partir de doze cartuchos, ou 360~TB
+(\S\ref{sec:analise_tabelas}). E essa é a pergunta certa a fazer, não ``fita ou
+disco'', que ignora seis ordens de grandeza de tempo de acesso entre as duas.
+
+Por fim, nas 31 linhas comparadas aqui, nenhuma interface é melhor que outra
+fora do contexto que a define. As Tabelas~\ref{tab:interfaces_a} e
+\ref{tab:interfaces_b} registram três decisões independentes de um comitê de
+normalização: em que camada a
+interface vive, quanto entrega por fio depois da codificação de linha, e o que
+sacrifica em troca. O SAS mantém portabilidade alta mesmo depois de
+quadruplicar a sinalização porque perder \textit{hot-plug} nunca foi opção para
+o servidor que o define; a PCIe nunca precisou de conector externo porque o
+\textit{slot} que ela ocupa se assume desligável.
+
+Nenhuma dessas conclusões pediu um dado novo: todas já estavam nas tabelas que
+este trabalho levantou. Faltava somá-las. Generalizá-las além dos produtos e do
+intervalo de coleta aqui documentados (\S\ref{sec:metodologia}) pediria uma
+amostragem maior do mercado, que não é o escopo deste trabalho.
+% =====================================================================
+% =====================================================================
+\section{Achados nas fontes}
+\label{sec:consideracoes}
+% =====================================================================
+
+Aplicar às tabelas um critério único e conferi-las contra a fonte primária
+expôs cinco pontos nos próprios materiais de referência. Nenhum invalida a
+bibliografia, mas todos delimitam o alcance da atualização pedida.
+
+\paragraph{Um valor implausível na tabela original.}
+A linha \textit{Tape jukebox} da Tabela 16.1 declara largura de banda máxima de
+250~MB/s a 1,2~PB/s. O limite superior é implausível por várias ordens de
+grandeza: 1,2~PB/s são $1{,}2 \times 10^{6}$~GB/s e, como a própria tabela
+atribui 250~MB/s a uma unidade de fita, seriam necessários milhões de unidades
+em paralelo. A maior configuração encontrada neste levantamento comporta 24. O
+grupo não corrigiu o valor na reprodução da Tabela~\ref{tab:original}, que deve
+permanecer fiel à fonte.
+
+\paragraph{Um erro de unidade no Silberschatz.}
+Ao apresentar as interfaces de armazenamento, o livro afirma que a terceira
+versão do SATA \emph{``suporta nominalmente 6 gigabytes por segundo, permitindo
+taxas de transferência de dados de até 600 megabytes por segundo''} (p.~562). A norma da
+SATA-IO especifica 6~\emph{gigabits} por segundo, e o erro é interno à própria
+frase: seis gigabytes por segundo não permitiriam uma taxa útil de seiscentos
+megabytes, que é um décimo disso. A segunda metade da frase está correta, e
+\cite{elmasri2016} descreve a mesma evolução com a unidade certa e expandida
+(p.~551). A confusão entre bits e bytes é a armadilha declarada da
+Seção~\ref{sec:interfaces}, e é por causa dela que a tabela de interfaces
+publica duas colunas de taxa em vez de uma; encontrá-la num livro-texto de
+referência mede quão fácil ela é de cometer.
+
+\paragraph{Uma faixa fácil de generalizar além do que ela mede.}
+Na mesma passagem, \cite{silberschatz2020} registra que o Fibre Channel
+``sustenta de 1,6 a 12 GB/s dependendo da versão'' (p.~562--563). O teto de
+12~GB/s só existe como \textbf{128GFC}, agregação de quatro pistas de 32GFC
+(confirmado contra o \textit{speedmap} da FCIA \cite{fcia_speedmap}), e não
+como uma geração de pista única mais rápida. Lida sem essa ressalva, a frase
+convida à mesma confusão entre taxa por pista e taxa agregada que a
+Tabela~\ref{tab:fc_geracoes} precisou desfazer.
+
+\paragraph{Uma equivalência equivocada no Elmasri.}
+A poucas linhas da evolução de taxa do SATA, \cite{elmasri2016} afirma que
+\emph{``o SATA agora se chama NL-SAS, de nearline SAS''} (p.~551). Não é uma
+renomeação: NL-SAS designa uma classe de disco (mídia e geometria de SATA sob
+eletrônica e conjunto de comandos SAS), e não uma nova designação para a
+interface. É exatamente a confusão que a coluna \textit{camada} da
+Tabela~\ref{tab:interfaces_a} existe para separar, e o enunciado da disciplina
+repete a mesma equivalência. Entre as duas fontes indicadas, \cite{elmasri2016}
+é a única que sequer emprega o termo.
+
+\paragraph{A tabela original mistura critérios de precificação.}
+Ao aplicar um critério único, somente a mídia com o leitor declarado à parte,
+tornou-se visível que a tabela de 2014 não usa critério único. Nas
+linhas de armazenamento óptico, fita magnética e biblioteca de fitas, os
+valores publicados só fazem sentido como preço de \emph{sistema}:
+
+\begin{itemize}
+\item A linha de fita declara de US\$~2.500 a US\$~30.000 para 2,5 a 8,5~TB, ou
+      de US\$~1,00 a US\$~3,53 por gigabyte. Um cartucho LTO-6, mídia corrente
+      em 2014 nessa faixa, custava perto de US\$~25 --- cerca de US\$~0,01 por
+      gigabyte, cem vezes menos.
+\item A linha óptica declara US\$~100 para 50 a 100~GB. Em 2014, essa quantia
+      comprava um gravador Blu-ray, não um disco gravável.
+\item A linha de biblioteca declara capacidade de catálogo, até 2,1~EB, sem o
+      preço da mídia que a preencheria. O mesmo capítulo de \cite{elmasri2016}
+      descreve uma biblioteca comercial com \emph{``100.000 slots''} e 2,1
+      exabytes (p.~556), que é exatamente o teto publicado na tabela: aquela
+      linha foi preenchida com a capacidade de um sistema completo.
+\end{itemize}
+
+A observação não invalida a tabela original, cujo propósito é ilustrar a
+hierarquia e não servir de referência de preço. Ela delimita o alcance da
+atualização: a comparação célula a célula com 2014 é legítima em quatro linhas
+e não é nas outras três. Apresentar a fita como tendo ficado 109 vezes mais
+barata seria comparar mídia com sistema.
+% =====================================================================
+\section{Post-Mortem}
+\label{sec:postmortem}
+
+\subsection{Divisão de responsabilidades e autoria}
+
+A decisão mais determinante sobre o uso de IA neste trabalho foi tomada na
+abertura, antes de qualquer conteúdo: a divisão inicial de responsabilidades
+--- quem cuidaria de quê, o \texttt{ROADMAP.md} que ordena as etapas por
+dependência e não pela ordem do documento, e a estrutura do repositório
+(relatório em arquivo único, pesquisa separada da redação, slides derivados só
+depois do relatório fechado). Fixada essa base, a maior parte do trabalho de
+cada etapa foi seguir o que já estava montado, não redecidir a cada passo --- e
+é por isso que essa decisão organiza esta seção inteira, não só a linha da
+tabela abaixo.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Integrante} & \textbf{Responsabilidades, decisões tomadas e justificativa} \\
+        \hline
+        Daniel Rebouças de Sousa Barros & Inicializou o repositório e o fluxo de trabalho (estrutura de pastas, esqueleto do relatório em \LaTeX{}, ambiente dos slides em Slidev, fluxo de coleta de dados). O modelo desse repositório foi replicado em todos os outros. Participou de revisões de texto e de dados. \\
+        \hline
+        Hugo Leandro Antunes & Participou de geração e revisão de textos (a partir do roadmap criado), com comentários importantes sobre escopo e tamanho do trabalho. \\
+        \hline
+        Jeson Wen Chen & Participou de geração e revisão de textos (a partir do roadmap criado). Colaborou com a revisão dos textos especialmente na reta final da entrega, com sugestões importantes de como tornar os entregáveis mais fluidos e didáticos. \\
+        \hline
+        João Batista Brasil Junior & Participou de geração e revisão de textos (a partir do roadmap criado). Colaborou com decisões de ferramentas a serem utilizadas e decisões visuais, como aparência dos slides. \\
+        \hline
+        Pedro Cintra Silveira & Participou de geração e revisão de textos (a partir do roadmap criado). Colaborou com decisões de ferramentas a serem utilizadas e sugestões de melhorias no workflow de pesquisa. \\
+        \hline
+    \end{tabularx}
+    \caption{Divisão de responsabilidades entre os integrantes do grupo.}
+    \label{tab:autoria}
+\end{table}
+
+\subsection{Decisões de projeto do grupo}
+\label{subsec:decisoes-grupo}
+
+Decisões que exigiram julgamento humano e não foram delegadas à IA. A lista a
+seguir resume as principais, não o histórico completo de discussão de cada uma.
+
+\begin{itemize}
+    \item \textbf{Tecnologias utilizadas} --- \LaTeX{} para o relatório e Slidev para os slides; Marp foi cogitado para os slides e descartado pela revelação incremental, os diagramas em Mermaid e o modo apresentador.
+    \item \textbf{Tema \emph{academic} e tipografia Lato}, escolhida depois de comparar cinco famílias lado a lado, pelo critério de títulos cabendo numa linha e legibilidade a distância.
+    \item \textbf{Descarte da primeira rodada de pesquisa gerada pela IA} --- o material já determinava o recorte da análise antes de o grupo ter estudado o assunto; manteve-se só a estrutura dos documentos e a revisão contra o livro.
+    \item \textbf{Preço em USD, mercado dos EUA, varejo on-line, e capacidade em base 10} (exceto a RAM, convertida) no cálculo da razão preço/capacidade, publicada em gigabyte (Seção~\ref{sec:calculo_preco}) --- herda a metodologia que a própria Tabela 16.1 declara e evita tratar capacidade anunciada (base 10) como se fosse binária.
+    \item \textbf{Decisões estruturais do relatório} --- ordem de escrita por dependência (tabelas antes de Introdução e Resumo), ``Impacto no Gerente de Armazenamento'' promovido a seção própria, \emph{Ressalvas metodológicas} fundida em \emph{Metodologia e delimitações}, RAID mantido curto e instrumental.
+    \item Demais convenções de coleta e método --- moeda, unidade, banda, correção monetária, codificação de linha, granularidade de linha, entre outras --- definidas e documentadas ao longo da coleta das duas tabelas.
+\end{itemize}
+
+\subsection{Ferramentas de IA utilizadas}
+
+Ferramenta única em todas as etapas: \textbf{Claude} (Anthropic) --- na coleta
+e estruturação inicial, nas revisões independentes das duas tabelas, na
+redação de seções do relatório, na derivação dos slides e na consolidação deste
+Post-Mortem. Regime predominante: \textbf{sessões novas a cada etapa, sem
+contexto das anteriores} --- o prompt de abertura é deliberadamente curto e
+manda o repositório carregar o contexto, o que
+também funciona como verificação: se a sessão não consegue prosseguir só com o
+que está escrito, a documentação está incompleta. Houve duas exceções: as
+revisões independentes das Tabelas 1 e 2 rodaram em sessão separada e
+deliberadamente sem acesso ao contexto de quem produziu os dados, para não
+confirmar o que já estava escrito; e a sessão inicial (Prompt 1), de várias
+iterações, usada só para montar a estrutura do repositório.
+
+\subsection{Log dos prompts-chave}
+\label{subsec:log-prompts}
+
+Um prompt por etapa, na ordem em que ocorreram. Não é a transcrição de toda
+interação com a IA, que foi bem mais longa, mas os pedidos que mais moldaram o
+resultado. Para cada um, o excerto literal e o que o grupo fez com a resposta.
+
+\subsubsection{Prompt 1 --- Inicialização do repositório}
+
+A sessão de abertura durou várias iterações e não tem um prompt único a
+transcrever; o que segue é a declaração de objetivo que a abriu.
+
+\begin{lstlisting}[style=promptstyle]
+O objetivo da sessão é inicializar tudo que for necessário para o trabalho.
+Portanto, quero criar: uma pasta que se tornará o repositório do trabalho; uma
+pasta relatorio, onde o grupo irá escrever o relatório em LaTeX; e uma pasta
+slides, onde o grupo irá desenvolver os slides usando Slidev, via Markdown.
+
+[Envio da proposta do trabalho copiada do AVA em anexo]
+\end{lstlisting}
+
+A IA entregou basicamente o pedido. As duas diferenças, ambas resolvidas na
+mesma sessão antes de o trabalho começar: o relatório veio fragmentado em
+vários \texttt{.tex} em vez de um \texttt{main.tex} único, e a tipografia dos
+slides ficou fora do gosto do grupo.
+
+\subsubsection{Prompt 2 --- Revisão independente da Tabela 1}
+
+\begin{lstlisting}[style=promptstyle]
+Você vai fazer uma conferência independente de dados de pesquisa.
+Não corrija nada. Só reporte.
+[...]
+2. Refaça todos os cálculos por conta própria [...]. Não confie na aritmética
+   dos arquivos.
+4. Avalie as convenções do `DECISOES.md`: são defensáveis? Alguma produz
+   resultado enganoso ou incomparável?
+[...]
+Não presuma que os números estão certos. Não presuma que estão errados.
+\end{lstlisting}
+
+A revisão rodou em sessão separada, sem acesso ao contexto de quem produziu
+os dados, e tinha de refazer a aritmética do zero em vez de checar
+conformidade. Reportou 8 números publicados errados, 2 células sem fonte
+válida, 6 lacunas de método e 1 achado novo, sem contestar nenhum dado bruto. O
+grupo recontou a aritmética por conta própria antes de aceitar --- os 8
+confirmaram ---, corrigiu todos, converteu as lacunas em decisões novas e
+deixou uma divergência parcialmente em aberto.
+
+\subsubsection{Prompt 3 --- Revisão independente da Tabela 2}
+
+\begin{lstlisting}[style=promptstyle]
+Diferente da Tabela 1, aqui o dado é de especificação, não de mercado.
+[...]
+2. Refaça todas as conversões e derivações do zero. Não confira a conta contra
+   a premissa que a gerou: parta do valor que a fonte publica e chegue sozinho
+   ao resultado.
+6. Para cada célula que diz "não encontrado", tente encontrar. Ausência
+   declarada é uma afirmação forte, e é a mais fácil de fazer por preguiça.
+\end{lstlisting}
+
+Mesma lógica, aplicada às conversões de unidade e aos descontos de codificação
+de linha das 31 linhas. Em cerca de 25 células recalculadas apareceram 6
+divergências e 1 número errado, a codificação do 32GFC. As duas correções
+aplicadas caem no padrão 1 da Tabela~\ref{tab:erros_ia}.
+
+\subsubsection{Prompt 4 --- Discussão 1 (Fundamentos) e confronto com o livro}
+
+\begin{lstlisting}[style=promptstyle]
+Leia primeiro, nesta ordem: `ROADMAP.md`, `PROPOSTA.md`,
+`pesquisa/README.md`, `pesquisa/DECISOES.md` e `relatorio/main.tex`.
+[...]
+Garcia-Molina não está. Não o cite enquanto eu não fornecer o arquivo.
+[...]
+Tamanho: de três a quatro páginas no PDF. É teto, não cota.
+[...]
+Onde o valor que você ia escrever divergir do que está nas tabelas, a tabela
+vence — ela tem fonte e data, e passou por conferência independente.
+Não corrija nada por conta própria. Divergência encontrada é achado, não
+problema.
+\end{lstlisting}
+
+Sessão nova, sem contexto das anteriores, com ordem de leitura imposta e três
+travas: nada de Garcia-Molina (a bibliografia já adotada bastava e já estava
+atrelada à tabela que é o tema do trabalho), precedência da tabela sobre os
+livros, e proibição de corrigir divergências por conta própria. Voltaram cinco
+subseções, sete divergências entre o livro e a Tabela 2 e dois achados
+laterais. O grupo aprovou as recomendações em bloco: três divergências viraram
+texto, duas viraram correção na tabela de interfaces e duas ficaram de reserva.
+
+\subsubsection{Prompt 5 --- Análises das tabelas}
+
+\begin{lstlisting}[style=promptstyle]
+O teste de toda frase da "Análise" é: isso já está em "Observações sobre as
+tabelas"? Se estiver, e a frase só reafirma o achado sem ir além dele, ela sai.
+[...]
+Atenção a uma armadilha, e é a séria desta etapa: repetir o que já foi
+publicado. Antes de escrever qualquer parágrafo, pergunte se ele já existe em
+algum desses lugares — e, se existir, não escreva de novo: referencie e vá
+adiante.
+\end{lstlisting}
+
+A análise da Tabela 16.1 já estava pronta, só não marcada como tal; a das
+interfaces foi escrita em quatro parágrafos e trouxe um achado novo, a
+equivalência equivocada entre SATA e NL-SAS em \cite{elmasri2016} (p.~551). Os
+textos foram aceitos sem ajuste e o achado tratado como um terceiro erro de
+livro-texto.
+
+\subsubsection{Prompt 6 --- As molduras do relatório}
+
+\begin{lstlisting}[style=promptstyle]
+Estas cinco seções não abrem bibliografia nova. Se sentir necessidade de citar
+o Silberschatz ou o Elmasri por um ângulo ainda não usado, ou de calcular um
+número que nenhuma tabela publica, é sinal de que o conteúdo pertence a uma
+seção anterior — pare e me avise em vez de escrever.
+[...]
+Introdução — escreva depois da Conclusão, nunca antes.
+Toda frase da Conclusão e da Introdução precisa apontar para uma tabela, uma
+seção ou um achado já registrado no `ROADMAP.md`.
+\end{lstlisting}
+
+Metodologia, Considerações, Conclusão, Introdução e Resumo, escritas na ordem
+de dependência e proibidas de abrir bibliografia nova ou calcular número que
+nenhuma tabela publica. O rascunho voltou completo, com um achado lateral sobre
+o Fibre Channel de \cite{silberschatz2020} e a sugestão de uma nota de rodapé
+registrando que Garcia-Molina, indicado na ementa, nunca é citado. Daniel
+aceitou quatro dos cinco itens e recusou a nota de rodapé, pelo mesmo motivo do
+Prompt 4.
+
+\subsubsection{Prompt 7 --- Slides derivados do relatório}
+
+\begin{lstlisting}[style=promptstyle]
+[A Etapa 7] deriva os slides do relatório pronto — nenhum número, achado ou
+conclusão pode aparecer aqui que não esteja já no `main.tex`.
+[...]
+2. Cada slide precisa ser lido e compreendido pela plateia em no máximo 15
+   segundos. Isto domina toda escolha de conteúdo: uma ideia por slide, texto
+   mínimo e o ponto central visualmente óbvio antes de qualquer leitura atenta.
+   Se o conteúdo não cabe no limite, a resposta é cortar conteúdo — nunca
+   alargar o limite.
+\end{lstlisting}
+
+O esqueleto de 19 slides, rascunhado antes de o relatório existir, foi revisado
+e expandido para 31 --- faltava justamente a seção ``Impacto no Gerente de
+Armazenamento'', que é o eixo do trabalho --- e as duas tabelas foram reduzidas
+para leitura a distância. A revisão do PDF exportado apontou quatro problemas
+de formatação, corrigidos numa segunda rodada em que a amostragem da primeira
+revisão foi trocada por auditoria completa das 31 páginas; a auditoria achou e
+corrigiu, antes de reportar, um quinto problema que a amostragem deixaria
+passar. \subsection{Erros gerados pela IA e correções realizadas}
+
+Os erros mais relevantes que a IA cometeu, agrupados pelo padrão que explica a
+maioria deles. O agrupamento é em si um resultado: o dado bruto quase sempre
+conferia, e o erro morava na camada derivada --- contas, razões, comparações e
+a prosa que resume números. Revisar os dados brutos não teria pego a maioria
+deles; foi preciso refazer as contas.
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{2}
+    \begin{tabularx}{\textwidth}{|c|X|X|X|X|}
+        \hline
+        \textbf{\#} & \textbf{Padrão} & \textbf{Erro gerado pela IA} &
+        \textbf{Correção aplicada} & \textbf{Quem corrigiu} \\
+        \hline
+        1 & Estrutura ou dado aceito sem checar a fonte primária ou atual (6 casos) & Estrutura de tabela suposta sem consultar o livro; produto descontinuado indicado sem checar disponibilidade; resumo de listagem lido como texto exato; explicação plausível aceita sem checar data de lançamento; rótulo técnico copiado de fonte secundária que simplifica; dado já visível na página aberta, procurado em outro lugar. & Cada caso refeito a partir da fonte primária ou da própria página já aberta (livro, retail atual, norma oficial, infobox). & Daniel, majoritariamente em revisão independente \\
+        \hline
+        2 & Erro na camada derivada --- aritmética, razão, comparação ou prosa que resume números corretos (8 casos) & Fórmula errada para \emph{access time}; SKU trocado no cálculo do preço por gigabyte; preços de \emph{part numbers} diferentes comparados como um só; cinco números derivados recalculados errado; preço de lista lembrado incorretamente; taxa de uma tabela citada errada em outra seção; geração de interface errada usada numa comparação. & Camada derivada inteira recalculada do zero e conferida de novo contra os dados brutos, que não precisaram mudar em nenhum caso. & Daniel, na maioria em revisão independente; um caso, o próprio Claude, antes de apresentar o rascunho \\
+        \hline
+        3 & Bug de formatação/implementação nos slides, sem efeito em número ou conteúdo (2 casos) & Fonte caindo para a genérica do sistema, capa cortando conteúdo, maioria dos slides sem centralização vertical, imagem minúscula em dois slides, e notas de rodapé das duas tabelas estourando a margem esquerda. & Fontes auto-hospedadas; \texttt{CSS} de layout corrigido (centralização, capa, tipo de imagem); quebra de linha e alinhamento do rodapé ajustados. & Os quatro primeiros, Daniel apontou; o estouro de rodapé, o próprio Claude achou e corrigiu antes de reportar \\
+        \hline
+        4 & Lapso de edição que quebra a gramática do texto (1 caso) & Reescrita de um parágrafo de tópicos para prosa apagou uma pontuação da qual a frase seguinte dependia. & Pontuação restaurada antes de seguir para a próxima seção do mesmo passe. & O próprio Claude, antes de reportar o passe a Daniel \\
+        \hline
+    \end{tabularx}
+    \caption{Erros gerados pela IA, agrupados por padrão, com correções e responsáveis.}
+    \label{tab:erros_ia}
+\end{table}
+
+
+\appendix
+\section{Registro de fontes}
+\label{ap:fontes}
+\addcontentsline{toc}{section}{Apêndice A --- Registro de fontes}
+% =====================================================================
+
+Toda célula das Tabelas~\ref{tab:atual_a}, \ref{tab:atual_b},
+\ref{tab:interfaces_a} e \ref{tab:interfaces_b} tem origem em uma das fontes
+abaixo. Especificações vêm de documento do fabricante ou do órgão normalizador;
+preços, de página de varejo on-line. Onde não foi possível usar fonte primária,
+a entrada está marcada como secundária. Constam também as consultas que
+\textbf{descartaram} produtos candidatos.
+
+\begin{footnotesize}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.2cm} p{7.3cm} p{1.3cm}@{}}
+\toprule
+\textbf{Dado buscado} & \textbf{Fonte} & \textbf{Data} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textit{Apêndice A --- continuação}} \\
+\toprule
+\textbf{Dado buscado} & \textbf{Fonte} & \textbf{Data} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Fonte primária}} \\[2pt]
+Tabela 16.1 original: valores de 2014, moeda e notas de rodapé & Elmasri \& Navathe, 7\textsuperscript{a} ed., p.~545 & 05/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Main Memory --- RAM}} \\[2pt]
+Preço por SKU de DDR5 ECC RDIMM \textit{(rastreador de preços; fonte secundária)} & \url{https://datacenterdisk.com/server-ram/ddr5} & 05/09 \\
+Escassez de DRAM: kits de 32 GB de \$100 para \$399--479 & \url{https://www.newegg.com/insider/ddr5-price-crisis-buying-guide-2026/} & 05/09 \\
+Projeção de alta na memória de servidor & \url{https://www.networkworld.com/article/4093752/server-memory-prices-could-double-by-2026-as-ai-demand-strains-supply.html} & 05/09 \\
+Preço por GB de DRAM em 2014: \$7,0656 \textit{(compilação do conjunto McCallum; fonte secundária)} & \url{https://raw.githubusercontent.com/fromknowware/memory-index/main/research/ram-prices.md} & 06/09 \\
+Metodologia do conjunto primário de preços de memória & \url{https://dam.stanford.edu/memory-prices.html} & 06/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Flash Memory --- SSD}} \\[2pt]
+Especificação por capacidade; ausência de latência publicada & \url{https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.1.0.pdf} & 05/09 \\
+Preço do modelo de 8 TB & \url{https://www.newegg.com/samsung-8tb-9100-pro-nvme-2-0/p/N82E16820147905} & 05/09 \\
+Preço do modelo de 4 TB & \url{https://www.newegg.com/samsung-4tb-9100-pro-nvme-2-0/p/N82E16820147904} & 05/09 \\
+Preço do modelo de 2 TB, usado na razão preço/GB & \url{https://www.newegg.com/samsung-2tb-9100-pro-nvme-2-0/p/N82E16820147903} & 05 e 06/09 \\
+Preços de todas as capacidades & \url{https://www.newegg.com/p/pl?d=samsung+9100+pro} & 05/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Flash Memory --- USB stick}} \\[2pt]
+Kingston DataTraveler Max: especificação \textit{(produto depois descartado)} & \url{https://www.kingston.com/datasheets/DTMAX_en.pdf} & 05/09 \\
+Kingston DataTraveler Max fora de linha & \url{https://www.bhphotovideo.com/c/product/1714130-REG/kingston_dtmaxa_1tb_1tb_datatraveler_max_usb.html} & 05/09 \\
+Kingston DataTraveler Max ausente do catálogo do fabricante & \url{https://kingston.com/en/usb-flash-drives/datatraveler-max-usb-c-flash-drive?capacity=1tb} & 05/09 \\
+SanDisk SDCZ880 descontinuado \textit{(segunda escolha descartada)} & \url{https://www.bhphotovideo.com/c/product/1631294-REG/sandisk_sdcz880_1t00_a46_1tb_cruzer_extreme_pro.html} & 05/09 \\
+SanDisk Extreme PRO USB-C (SDCZ890): produto ativo, quatro capacidades, taxas & \url{https://www.sandisk.com/products/usb-flash-drives/sandisk-extreme-pro-flash-drive-usb-c?sku=SDCZ890-1T00-G46} & 05/09 \\
+Preço do modelo de 1 TB & \url{https://www.newegg.com/sandisk-extreme-pro-usb-c-1tb-usb-3-2-gen-2-black/p/0BD-000B-00Z38} & 05/09 \\
+Preço do modelo de 512 GB & \url{https://www.newegg.com/sandisk-512gb-usb-3-2-gen-2-black/p/0BD-000B-00Z51} & 05/09 \\
+Preço do modelo de 2 TB \textit{(rastreador de preços; fonte secundária)} & \url{https://pricehistory.app/p/sandisk-2tb-extreme-pro-flash-drive-usb-7y3DQCSj} & 04/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Magnetic Disk}} \\[2pt]
+Especificação Exos M \textit{(cobre 30 e 28 TB)} & \url{https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/exos-m-v2/exos-m-v2-DS2045-3-2506-en_US.pdf} & 05/09 \\
+Manual do produto \textit{(as quatro capacidades; ausência de tempo de busca)} & \url{https://www.seagate.com/content/dam/seagate/assets/support/internal-hard-drives/enterprise-hard-drives/exos-m/_shared/files/Seagate_Exos_M_SATA_Product_Manual_32-30-28-24TB_210048100D.pdf} & 05/09 \\
+Manual do Exos X18: confirma que a ausência de tempo de busca é prática da linha & \url{https://www.seagate.com/www-content/product-content/enterprise-hdd-fam/exos-x18/_shared/en-us/docs/100865854a.pdf} & 05/09 \\
+Preço de 30 TB, menor com estoque --- usado na razão preço/GB & \url{https://www.newegg.com/seagate-exos-m-st30000nm004k-30tb-hard-drive-for-enterprise-storage-7200-rpm/p/N82E16822185114} & 05 e 06/09 \\
+Preço de 32 TB, em espera de reposição & \url{https://www.cdw.com/product/seagate-exos-m-hard-drive-enterprise-32-tb-sata-6gb-s/9025430} & 05 e 06/09 \\
+Preço de 30 TB, sem estoque & \url{https://www.bestbuy.com/product/seagate-exos-m-30tb-internal-hard-drive/J37C5H5T8F/sku/12320170} & 05/09 \\
+Preço de 28 TB & \url{https://www.bestbuy.com/product/seagate-exos-m-28tb-internal-hard-drive/J37C5H5TG3/sku/10141462} & 06/09 \\
+Preço de 30 TB, novo e em estoque & \url{https://www.serversupply.com/HARD\%20DRIVES/SATA-6GBPS/30TB-7200RPM/SEAGATE/ST30000NM004K_401880.htm} & 05 e 06/09 \\
+Escassez de discos: alta de 46\% desde setembro de 2025 & \url{https://www.tomshardware.com/pc-components/hdds/western-digital-is-already-sold-out-of-hard-drives-for-all-of-2026-chief-says-some-long-term-agreements-for-2027-and-2028-already-in-place} & 05/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Optical Storage}} \\[2pt]
+Mídia M-DISC BDXL: 100 GB, 6x, vida útil projetada & \url{https://www.verbatim.com/en/m-disc/products/98914-m-disc-bdxl-100gb-6x-with-branded-surface-25pk-spindle} & 05/09 \\
+Preço da embalagem de 25 unidades --- usado na razão preço/GB & \url{https://www.bhphotovideo.com/c/product/1193057-REG/verbatim_98914_bdxl_100gb_4x_m_disc.html} & 05/09 \\
+Preço da embalagem de 5 unidades & \url{https://www.bhphotovideo.com/c/product/1193056-REG/verbatim_98913_bdxl_100gb_4x_m_disc.html} & 06/09 \\
+Gravador Pioneer: preço, taxas de gravação, ausência de taxa de leitura e encerramento da comercialização de unidades ópticas & \url{https://usa.pioneer/products/bdr-x13u-s} & 06/09 \\
+Encerramento do Sony Optical Disc Archive & \url{https://en.wikipedia.org/wiki/Optical_Disc_Archive} & 05/09 \\
+Encerramento da produção de Blu-ray gravável pela Sony & \url{https://www.techspot.com/news/103709-sony-killing-off-recordable-blu-ray-bidding-farewell.html} & 05/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Magnetic Tape e Tape jukebox}} \\[2pt]
+Especificação LTO-10: capacidade, taxa nativa, ausência de retrocompatibilidade & \url{https://www.lto.org/lto-10/} & 05/09 \\
+Preço do cartucho LTO-10 --- usado na razão preço/GB & \url{https://www.backupworks.com/Quantum-LTO-10-Tape-Media.aspx} & 05/09 \\
+Preço de unidades LTO-10 e das bibliotecas Qualstar Q40 e Q80 & \url{https://www.backupworks.com/LTO-10-Tape-Drives.aspx} & 05 e 06/09 \\
+Preço de unidade LTO-10 (segundo revendedor) & \url{https://ltoworld.com/products/magstor-lto-10-30tb-full-height-sas-desktop-tape-drive-max-taa} & 05/09 \\
+Preço do cartucho LTO-9 & \url{https://www.backupworks.com/Quantum-LTO-9-Tape-media-MR-L9MQN-01.aspx} & 05/09 \\
+Quantum Scalar i3: configurações e preços \textit{(candidato não adotado)} & \url{https://www.backupworks.com/Quantum-Scalar-i3-LTO-9.aspx} & 05/09 \\
+Quantum Scalar i3: faixa de escala & \url{https://www.quantum.com/en/products/tape-storage/scalar-i3/} & 05/09 \\
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Correção monetária}} \\[2pt]
+Índice CPI-U: 236,736 (média de 2014) e 333,918 (julho de 2026) & \url{https://www.usinflationcalculator.com/inflation/consumer-price-index-and-annual-percent-changes-from-1913-to-2008/} & 06/09 \\
+
+
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Interfaces --- USB (USB-IF)}} \\[2pt]
+Taxas e histórico de versões de USB 1.x e 2.0 & \url{https://www.usb.org/document-library/usb-20-specification} & 06/09 \\
+Especificação USB4 versão 2.0: 80 Gbps e codificação PAM-3 & \url{https://www.usb.org/documents} & 06/09 \\
+Gerações SuperSpeed, codificação e nomenclatura \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/USB_3.0} & 06/09 \\
+Modos e comprimento de cabo do USB4 \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/USB4} & 06/09 \\
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Interfaces --- ATA (SATA-IO)}} \\[2pt]
+Taxa de 6 Gb/s e throughput de 600 MB/s do SATA 3.0 & \url{https://sata-io.org/sites/default/files/documents/SATA-Revision-3.0-FAQ-FINAL.pdf} & 06/09 \\
+Alcance, conector e ciclos de inserção do eSATA & \url{https://sata-io.org/developers/sata-ecosystem/esata} & 06/09 \\
+Datas das revisões, codificação e cabo interno \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/SATA} & 06/09 \\
+Configuração e situação comercial do SATA Express \textit{(secundária; o suporte a troca a quente vem do infobox, sem citação)} & \url{https://en.wikipedia.org/wiki/SATA_Express} & 06/09 \\
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Interfaces --- SCSI (comitê T10)}} \\[2pt]
+Troca a quente não coberta pela norma base do SCSI paralelo & \url{https://www.t10.org/ftp/t10/document.94/94-230r2.pdf} & 06/09 \\
+Gerações SAS, codificação, alcance, conectores e NL-SAS \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/Serial_Attached_SCSI} & 06/09 \\
+Variantes, larguras e alcances do SCSI paralelo \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/Parallel_SCSI} & 06/09 \\
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Interfaces --- PCIe, NVMe e fatores de forma}} \\[2pt]
+Filas de entrada e saída do NVMe e data da revisão 1.0 & \url{https://nvmexpress.org/wp-content/uploads/NVM-Express-1_0-Gold.pdf} & 06/09 \\
+Gerações PCIe, codificação, taxa por pista e troca a quente \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/PCI_Express} & 06/09 \\
+U.2: conector, pistas e troca a quente \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/U.2} & 06/09 \\
+M.2: montagem por parafuso e barramentos que carrega \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/M.2} & 06/09 \\
+\multicolumn{3}{@{}l}{\rule{0pt}{3.2ex}\textbf{Interfaces --- transporte sobre rede}} \\[2pt]
+Codificação de linha do 32GFC e papel do transcodificador na FEC & \url{https://fibrechannel.org/64gfc-faq/} & 06/09 \\
+Gerações do FC fora do recorte (64GFC, 128GFC, 256GFC): taxa de linha, codificação, número de pistas e \textit{throughput} & \url{https://fibrechannel.org/wp-content/uploads/2015/10/FCIA_SPEEDMAP_v21.pdf} & 07/09 \\
+Especificação do iSCSI (RFC 3720) & \url{https://datatracker.ietf.org/doc/html/rfc3720} & 06/09 \\
+Especificação do FCIP (RFC 3821) & \url{https://datatracker.ietf.org/doc/html/rfc3821} & 06/09 \\
+Gerações do InfiniBand e latência de adaptador & \url{https://www.infinibandta.org/infiniband-roadmap-charting-speeds-for-future-needs/} & 06/09 \\
+Gerações do Fibre Channel: baud, codificação e throughput \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/Fibre_Channel} & 06/09 \\
+FCoE: norma FC-BB-5 e ausência de roteamento em IP \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/Fibre_Channel_over_Ethernet} & 06/09 \\
+FireWire: taxas reais, codificação e alcance \textit{(secundária)} & \url{https://en.wikipedia.org/wiki/IEEE_1394} & 06/09 \\
+
+\end{longtable}
+\end{footnotesize}
+
+\subsection*{Lacunas declaradas}
+\addcontentsline{toc}{subsection}{Lacunas declaradas}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Preço do modelo de 256 GB do SanDisk SDCZ890: não obtido --- não afeta
+        a razão preço/GB, mas deixa em aberto o piso da faixa da linha. O de
+        2 TB veio de rastreador de preços, com data de 04/09, um dia fora da
+        janela de cotação.
+  \item Gravador Blu-ray sem estoque nos varejistas consultados; adotou-se o
+        preço publicado pelo fabricante.
+  \item Tempo médio de busca do disco magnético: não publicado.
+  \item Número de unidades de fita que acompanham a biblioteca Qualstar Q80, e
+        se a porta de entrada e saída ocupa slots na configuração cotada.
+\end{itemize}
+
+Na tabela de interfaces:
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Latência de enlace: não publicada por nenhum órgão normalizador em 30
+        das 31 linhas; só a InfiniBand a publica.
+  \item Taxa pós-codificação do USB4 v2.0: depende da eficiência do PAM-3, não
+        encontrada em fonte acessível. As especificações completas da USB-IF
+        (USB 3.2 e USB4 v2.0) exigem aceite de licença, e por isso os valores
+        dessas linhas vêm de comunicados oficiais e de fonte secundária cruzada.
+  \item Distância máxima do SATA Express e do Fibre Channel: a primeira não
+        consta das fontes consultadas, a segunda é publicada por velocidade,
+        sem valor único. A troca a quente do SATA Express veio de fonte
+        secundária fraca, sem confirmação na norma da SATA-IO.
+  \item Profundidade de fila do AHCI (uma fila, 32 comandos), usada como
+        contraste com o NVMe: corroborada apenas em fonte secundária.
+\end{itemize}
+
+% =====================================================================
+\bibliographystyle{unsrt}
+\bibliography{ref}
+% =====================================================================
+
+\end{document}

@@ -1,0 +1,36 @@
+# ---- LaTeX ----
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# PDFs gerados (descomente se NÃO quiser versionar as entregas)
+# relatorio/*.pdf
+# slides/*.pdf
+
+# ---- Node / Slidev ----
+node_modules/
+dist/
+.slidev/
+
+# ---- Sistema ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PDFs soltos na raiz (livros, material de apoio)
+/*.pdf
+
+# Artefatos temporários de revisão e cache Python
+/tmp/
+__pycache__/

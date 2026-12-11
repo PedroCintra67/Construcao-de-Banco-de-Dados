@@ -1,0 +1,65 @@
+block-beta
+    columns 9
+
+    SRC["1. ORIGEM<br/>vendas, cadastros<br/>e navegação"] space
+    ADF["2. ORQUESTRAÇÃO EXTERNA ADF<br/>agenda, cópia, watermark,<br/>dependências e alertas"] space
+    BATCH["3. CONTROLE DO LOTE<br/>ID, checkpoint,<br/>manifesto e contagens"] space
+    BRONZE["4. BRONZE IMUTÁVEL<br/>originais + metadados<br/>de auditoria"]:3
+
+    space:9
+    ENGINE["5. LAKEFLOW JOBS<br/>tarefas, dependências<br/>e retentativas internas"] space
+    CONTRACT["CONTRATO E ESTRUTURA<br/>esquema, tipos,<br/>obrigatoriedade e evolução"] space
+    DQ["QUALIDADE<br/>completude, validade,<br/>unicidade e consistência"] space
+    TREAT["TRATAMENTO<br/>padronizar, deduplicar,<br/>enriquecer e proteger"] space
+    RECON["RECONCILIAÇÃO<br/>contagens, chaves, perdas<br/>e somas contra a origem"]
+
+    space:3
+    SILVER["SIM - SILVER APROVADA<br/>conforme, versionada,<br/>rastreável e reutilizável"]:3
+    GATE["GATE DE QUALIDADE<br/>críticos = 100%; atualidade e<br/>integridade dentro do limite?"]:3
+
+    space:3
+    FIX["CORRIGIR E REPROCESSAR<br/>nova execução a partir da Bronze;<br/>evidência original preservada"]:3
+    QUAR["NÃO - QUARENTENA<br/>registro, regra, lote,<br/>causa e evidência"]:3
+
+    space:9
+    RULES["6. REGRAS DE NEGÓCIO<br/>junções, métricas<br/>e agregações"] space
+    ACCEPT["7. GATE DO PRODUTO<br/>contrato, totais e regressão;<br/>reprovação bloqueia publicação"] space
+    GOLD["8. GOLD CERTIFICADA<br/>publicação atômica;<br/>versão anterior preservada"] space
+    SQL["9. DATABRICKS SQL<br/>Gold Delta via<br/>Unity Catalog"] space
+    BI["10. POWER BI<br/>Import ou DirectQuery<br/>e análises"]
+
+    CONTROL["CONTROLES TRANSVERSAIS - Unity Catalog e linhagem | proprietário e classificação | RBAC, identidade e criptografia | logs, SLA, alertas, métricas e custo"]:9
+
+    SRC --> ADF
+    ADF --> BATCH
+    BATCH --> BRONZE
+    BRONZE --> ENGINE
+    ENGINE --> CONTRACT
+    CONTRACT --> DQ
+    DQ --> TREAT
+    TREAT --> RECON
+    RECON --> GATE
+    GATE --> SILVER
+    GATE --> QUAR
+    QUAR --> FIX
+    SILVER --> RULES
+    RULES --> ACCEPT
+    ACCEPT --> GOLD
+    GOLD --> SQL
+    SQL --> BI
+
+    classDef source fill:#eef5ff,stroke:#2563a6,color:#102a43,stroke-width:1.5px;
+    classDef storage fill:#e8f7ef,stroke:#24845b,color:#12372a,stroke-width:1.5px;
+    classDef process fill:#fff4df,stroke:#b66a00,color:#4a2b00,stroke-width:1.5px;
+    classDef control fill:#eef2ff,stroke:#4f46a5,color:#25215f,stroke-width:1.5px;
+    classDef consume fill:#f3edff,stroke:#7652b5,color:#2f1f4a,stroke-width:1.5px;
+    classDef reject fill:#fff0f0,stroke:#b33a3a,color:#551b1b,stroke-width:1.5px;
+    classDef gate fill:#fff8d8,stroke:#9a7600,color:#443400,stroke-width:2px;
+
+    class SRC source;
+    class BRONZE,SILVER,GOLD storage;
+    class ADF,ENGINE,TREAT,RULES process;
+    class BATCH,CONTRACT,DQ,RECON,CONTROL control;
+    class SQL,BI consume;
+    class QUAR,FIX reject;
+    class GATE,ACCEPT gate;

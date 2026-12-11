@@ -1,0 +1,153 @@
+{
+  "prices": {
+    "copy": 0.25,
+    "orchestration": 1.0,
+    "internal": 0.005,
+    "external": 0.00025,
+    "monitor": 0.25,
+    "entities": 0.5,
+    "mdf": 0.27325,
+    "dbu": 0.3,
+    "dbsql": 0.7,
+    "vm": 0.741,
+    "p10": 19.71,
+    "p20": 73.22,
+    "synapse_sql": 5.0,
+    "egress": 0.087
+  },
+  "storage_prices": {
+    "Cool": 0.019,
+    "Cold": 0.004,
+    "Archive": 0.00099
+  },
+  "serving": {
+    "databricks_sql": {
+      "Databricks SQL serverless (Medium, 24 DBU/h)": 3024.0,
+      "Saída de resultados": 426.29999999999995
+    },
+    "synapse": {
+      "Synapse serverless (700 TB processados)": 3500.0,
+      "Saída de resultados": 426.29999999999995
+    }
+  },
+  "serving_sensitivity": {
+    "Databricks SQL — 3 h/dia": 1938.3,
+    "Databricks SQL — 6 h/dia": 3450.3,
+    "Databricks SQL — 12 h/dia": 6474.3,
+    "Synapse serverless — 700 TB/mês": 3926.3
+  },
+  "scenarios": {
+    "A — tudo Hot": {
+      "Acervo": 78519.53336658477,
+      "Operações": 156.136229634285,
+      "Databricks SQL serverless (Medium, 24 DBU/h)": 3024.0,
+      "Saída de resultados": 426.29999999999995
+    },
+    "B — ciclo de vida": {
+      "Acervo": 19921.898451995847,
+      "Operações": 529.0377885103226,
+      "Recuperação Cold para cópia": 1629.8145055770874,
+      "Execução da cópia entre contas": 240.0,
+      "Databricks SQL serverless (Medium, 24 DBU/h)": 3024.0,
+      "Saída de resultados": 426.29999999999995
+    },
+    "C — Archive + cópia mensal": {
+      "Acervo": 7352.768984985351,
+      "Operações": 568.58795384566,
+      "Reidratação padrão": 3683.3807826042175,
+      "Databricks SQL serverless (Medium, 24 DBU/h)": 3024.0,
+      "Saída de resultados": 426.29999999999995
+    }
+  },
+  "scenario_totals": {
+    "A — tudo Hot": 82125.96959621906,
+    "B — ciclo de vida": 25771.050746083256,
+    "C — Archive + cópia mensal": 15055.037721435228
+  },
+  "flow": {
+    "common": {
+      "Cópia de ingestão (64 DIU)": 720.0,
+      "Orquestração (20 unidades/lote)": 0.6,
+      "Controle (10 atividades de 1 min)": 0.025,
+      "Monitoramento (3000 registros)": 0.015,
+      "Operações ADF (1000 entidades)": 0.01,
+      "Armazenamento bruto e intermediário": 679.0893773237867,
+      "Operações adicionais do lake": 371.0544357697169
+    },
+    "mdf": {
+      "Mapping Data Flows (80 vCore)": 3934.7999999999997
+    },
+    "db": {
+      "VMs (9 DS13 v2)": 1200.42,
+      "DBUs (2 por nó/h)": 972.0,
+      "Provisão discos (9 P10 + 8 P20)": 188.17397260273972,
+      "Atividade externa ADF": 0.045
+    },
+    "subtotal_mdf": 31952.64455917676,
+    "subtotal_db": 29902.4835317795,
+    "raw_day_tb": 3.8888888888888893,
+    "copy_MBps": 720.164609053498,
+    "transform_MBps": 187.86902844873862
+  },
+  "sensitivity": {
+    "Central (6 h)": {
+      "MDF": 31952.64455917676,
+      "Databricks": 29902.4835317795
+    },
+    "Transformação em 3 h": {
+      "MDF": 29985.24455917676,
+      "Databricks": 28722.16404547813
+    },
+    "Transformação em 12 h (fora da janela)": {
+      "MDF": 35887.44455917676,
+      "Databricks": 32263.12250438224
+    },
+    "Pico 3x sustentado, tempo linear": {
+      "MDF": 43034.632185363764,
+      "Databricks": 37983.01035317199
+    },
+    "Bruto 1x, mesma vazão": {
+      "MDF": 29274.409329577018,
+      "Databricks": 28003.528144645512
+    },
+    "Bruto 3x, mesma vazão": {
+      "MDF": 34641.8097887765,
+      "Databricks": 31838.83587268061
+    },
+    "Retenção bruta 30 dias": {
+      "MDF": 34035.18531630304,
+      "Databricks": 31985.024288905777
+    },
+    "Um lote reexecutado": {
+      "MDF": 32120.193873702417,
+      "Databricks": 30017.560812058582
+    }
+  },
+  "initial": {
+    "Lotes equivalentes": 1800,
+    "Horas de cópia": 2700.0,
+    "Horas de transformação": 10800,
+    "Volume bruto (PB)": 7.0,
+    "Cópia": 43200.0,
+    "Operações lake": 29128.044843673706,
+    "Orquestração e controle": 37.5,
+    "Transformação MDF": 236088.0,
+    "VMs e DBUs": 130345.2,
+    "Provisão discos Databricks": 11290.438356164383,
+    "Atividade externa ADF": 2.7,
+    "Parcial inicial MDF": 308453.5448436737,
+    "Parcial inicial Databricks": 214003.8831998381
+  },
+  "units": {
+    "base_gib": 3259629.011154175,
+    "ingestion_tb": 58.333333333333336,
+    "daily_tb": 1.9444444444444446,
+    "raw_retained_gib": 25352.670086754693,
+    "intermediate_gib": 1810.905006196764
+  },
+  "hardware": {
+    "nodes": 10,
+    "capex": 529542.0,
+    "equivalence_months": 20.547939826647582
+  }
+}

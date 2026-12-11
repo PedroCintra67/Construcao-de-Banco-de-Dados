@@ -1,0 +1,31 @@
+# livros protegidos por direitos autorais: cada integrante mantém sua cópia local
+livros/
+
+# discos simulados gerados pela bancada (resultados em CSV ficam em results/)
+data/
+
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# arquivo SQLite da base: binário, refeito pelo bench.export a partir do gerador
+base/base.sqlite
+
+# dependências node das skills dos agentes (cada um roda npm install)
+node_modules/
+
+# slides (Slidev): builds locais; node_modules/ já está acima, e os dados dos gráficos são versionados
+!slides/data/
+slides/dist/
+slides/.slidev/
+
+# artefatos de compilação do LaTeX; o PDF fica versionado
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.toc
+docs/**/*.out
+docs/**/*.fls
+docs/**/*.fdb_latexmk

@@ -1,0 +1,30 @@
+# ---- LaTeX ----
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# PDFs gerados (descomente se quiser versionar as entregas)
+# relatorio/*.pdf
+# slides/*.pdf
+
+# ---- Node / Marp ----
+node_modules/
+.marp/
+
+# ---- Sistema ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+/*.pdf

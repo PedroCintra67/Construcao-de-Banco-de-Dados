@@ -1,0 +1,1275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,tabularx,array}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage[colorlinks=true,allcolors=black,breaklinks=true]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{4pt}
+\setcounter{tocdepth}{2}
+\title{\large Universidade Federal do Rio de Janeiro\\Instituto de Matemática\\Construção de Bancos de Dados\\[1.4cm]
+\LARGE\textbf{Computação e armazenamento em nuvem na Microsoft Azure}\\[0.5cm]
+\Large Estudo de um acervo de 3,5 PB e comparação de fluxos com Data Factory e Azure Databricks}
+\author{\normalsize Daniel Rebouças de Sousa Barros --- DRE 123273542\\
+\normalsize Hugo Leandro Antunes --- DRE 123143543\\
+\normalsize Jeson Wen Chen --- DRE 123051893\\
+\normalsize João Batista Brasil Junior --- DRE 121091172\\
+\normalsize Pedro Cintra Silveira --- DRE 123419342\\[1cm]
+\normalsize Prof. Milton Ramirez}
+\date{Setembro de 2026}
+\begin{document}
+\hypersetup{pageanchor=false}\begin{titlepage}\maketitle\thispagestyle{empty}\end{titlepage}\hypersetup{pageanchor=true}
+\tableofcontents\newpage
+\section*{Resumo}\addcontentsline{toc}{section}{Resumo}
+Este trabalho apresenta os conceitos de computação e armazenamento em nuvem e os
+principais serviços da Microsoft Azure relacionados a bancos de dados. Para aplicar
+esses conceitos, considera-se uma empresa fictícia de comércio eletrônico que mantém
+3,5 PB de dados tratados por cinco anos. O estudo estima o armazenamento e as consultas
+e acrescenta um fluxo diário de ingestão e transformação. Comparam-se duas arquiteturas:
+Data Factory com Mapping Data Flows e Synapse serverless, e Data Factory com Databricks
+Jobs, Databricks SQL e Power BI. Sob as hipóteses de consumo adotadas, os subtotais
+mensais são US\$ 31.952,64 e US\$ 29.902,48, respectivamente, acrescidos das parcelas
+auxiliares explicitamente não medidas.
+Os resultados são estimativas condicionais: preços são documentados, mas os tempos de
+execução não foram obtidos por benchmark. A contribuição do estudo é mostrar como
+retenção, acesso, movimentação e processamento se combinam na conta e quais informações
+seriam necessárias para transformar a estimativa em um orçamento de implantação.
+
+\section{Introdução e método}
+Uma empresa que mantém histórico de vendas precisa guardar os registros e também
+transformá-los em informações úteis. Armazenar pedidos por cinco anos, por exemplo,
+permite analisar sazonalidade, devoluções e comportamento de compra. O volume acumulado
+é apenas uma parte do problema: também é necessário definir quais dados chegam a cada
+dia, quais correções recebem e quanto tempo os usuários podem esperar pelos resultados.
+
+O objetivo deste trabalho é estudar a Azure conforme o roteiro da disciplina e estimar
+o custo de armazenar e processar uma base de 3,5 PB. A abordagem combina revisão
+conceitual, consulta à documentação oficial e um modelo numérico reproduzível. Os
+fundamentos partem da definição do NIST e da bibliografia de bancos de dados; tarifas e
+características dos serviços são verificadas na Microsoft\cite{nist800145,silberschatz2020,huawei2023}.
+
+Adotam-se East US, dólares dos Estados Unidos e preços públicos por consumo, consultados
+em 10/09/2026. A Retail Prices API fornece produto, região, medidor, faixa, unidade e
+preço. Os valores coletados cobrem a data e a configuração declaradas, pois uma nova
+consulta pode retornar preços diferentes\cite{ms_retail_prices_api}. Descontos negociados, tributos,
+câmbio e contratos particulares não são presumidos.
+
+Distinguem-se três tipos de informação. \textbf{Fatos documentados} incluem tarifas e
+limites publicados. \textbf{Hipóteses} descrevem a empresa fictícia, a carga e as durações.
+\textbf{Resultados derivados} são calculados a partir dos dois anteriores. Não houve
+implantação nem execução de 3,5 PB em laboratório. Assim, uma configuração representa
+um envelope de capacidade e custo a testar, e não desempenho comprovado.
+
+Os subtotais abrangem acervo, operações, camada SQL de consulta, saída de resultados,
+ingestão e transformação. Custos auxiliares sem quantidade observável permanecem em parcelas
+separadas. Suporte, pessoal, licenças de BI, extração nos sistemas de origem, rede privada
+e implantação não foram quantificados. Essas fronteiras acompanham os resultados para
+que o leitor não interprete um subtotal como custo total de propriedade.
+
+\section{Fundamentos de computação e armazenamento em nuvem}
+\subsection{O que caracteriza uma nuvem}
+Computação em nuvem é um modelo de acesso pela rede a recursos que podem ser
+provisionados e liberados sob demanda. O NIST identifica autoatendimento, amplo acesso
+pela rede, compartilhamento de recursos, elasticidade e serviço medido\cite{nist800145}.
+Uma equipe pode, por exemplo, iniciar recursos de processamento para o fechamento
+diário e encerrá-los quando o trabalho terminar. A elasticidade permite ajustar recursos
+à demanda; a escalabilidade indica a capacidade de atender a uma carga maior.
+
+Serviço medido significa acompanhar consumo. Isso não determina sozinho a tarifa:
+um produto pode cobrar capacidade provisionada, outro o volume processado e outro uma
+assinatura. Também não se deve classificar toda infraestrutura dedicada como incapaz
+de ser nuvem. O que importa é o conjunto de características e a forma de operação.
+
+\subsection{Modelos de serviço e responsabilidade}
+Os modelos de serviço indicam quanto da operação fica com o provedor e quanto permanece
+com o cliente. Mesmo quando a infraestrutura é gerenciada, a organização continua
+responsável por seus dados, usuários e decisões de acesso\cite{ms_shared_responsibility}.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.10\textwidth}p{0.36\textwidth}p{0.22\textwidth}p{0.22\textwidth}@{}}
+\toprule
+\textbf{Modelo} & \textbf{O que o cliente administra} & \textbf{Azure} & \textbf{AWS} \\ \midrule
+\endfirsthead
+\textbf{Modelo} & \textbf{O que o cliente administra} & \textbf{Azure} & \textbf{AWS} \\ \midrule
+\endhead
+\bottomrule
+\caption{Modelos de serviço e exemplos equivalentes em dois provedores.}\endlastfoot
+IaaS & Sistema operacional, SGBD, atualizações e aplicações sobre infraestrutura gerenciada. & Virtual Machines; Managed Disks & EC2; EBS \\
+PaaS & Código, configuração, dados e escala lógica; o provedor opera sistema e runtime. & App Service; Azure Functions & Elastic Beanstalk; AWS Lambda \\
+SaaS & Usuários, conteúdo, permissões e configuração de uma aplicação pronta. & Microsoft 365 & Amazon QuickSight \\
+DBaaS & Esquema, consultas, índices, acesso e políticas; o provedor automatiza tarefas da instância. & Azure SQL Database; Cosmos DB & Amazon RDS; DynamoDB \\
+DWaaS & Modelo dimensional, cargas, consultas e governança analítica. & Synapse Analytics & Amazon Redshift \\
+\end{longtable}}
+
+Os nomes AWS da tabela são exemplos de serviços, não uma declaração de equivalência
+perfeita de funcionalidades. A documentação oficial distingue EC2/EBS, RDS e as opções
+de arquivos e objetos usadas nessa comparação\cite{aws_rds,aws_storage_options,aws_s3}.
+
+DBaaS e DWaaS são especializações usadas no mercado, frequentemente associadas a PaaS.
+O nível de abstração não elimina decisões de modelagem, segurança e custo. Um banco
+gerenciado pode executar backups automáticos, mas a organização ainda precisa definir
+retenção e testar se a recuperação atende às suas necessidades.
+
+Um exemplo torna a diferença concreta. Em IaaS, instalar PostgreSQL em uma Azure VM ou
+em uma instância EC2 deixa com a equipe a instalação do motor, as correções do sistema,
+o backup e a alta disponibilidade. Em DBaaS, Azure Database for PostgreSQL ou Amazon RDS
+automatizam parte dessas tarefas, mas a equipe ainda escolhe versão, capacidade, janela
+de manutenção, retenção, índices e usuários. Em DWaaS, Synapse ou Redshift acrescentam
+recursos voltados a análise; isso não transforma automaticamente um esquema transacional
+em um bom modelo dimensional\cite{aws_rds,aws_storage_options}.
+
+Também é possível combinar modelos no mesmo sistema. O portal de vendas pode ser SaaS,
+uma API pode executar em PaaS, o banco transacional em DBaaS e um componente legado em
+IaaS. A classificação descreve a fronteira operacional de cada componente, não a empresa
+inteira. Para custo, essa fronteira importa: uma VM costuma expor horas de computação,
+discos e rede como linhas distintas; um serviço serverless pode medir invocações ou bytes;
+e uma assinatura SaaS pode cobrar por usuário.
+
+\subsection{Nuvens pública, privada e híbrida}
+O modelo de implantação descreve quem utiliza a infraestrutura e como ambientes distintos
+se relacionam. O NIST distingue nuvens pública, privada, comunitária e híbrida; o roteiro
+deste estudo concentra-se nas três formas abaixo\cite{nist800145}.
+
+\subsubsection{Nuvem pública}
+Na nuvem pública, o provedor oferece recursos a clientes sem relação entre si sobre uma
+infraestrutura compartilhada e isolada logicamente. O cliente contrata serviços por
+consumo ou capacidade, escolhe regiões e configura identidades, rede e dados, sem possuir
+os datacenters. No caso estudado, uma região pública Azure hospeda Blob Storage, Data
+Factory, Databricks e Synapse. Um paralelo na AWS combinaria S3, serviços de integração,
+EC2 ou processamento gerenciado e Redshift. A vantagem central é obter elasticidade sem
+comprar todo o hardware; as contrapartidas incluem custo recorrente, governança e
+dependência das interfaces e tarifas do provedor.
+
+\subsubsection{Nuvem privada}
+Na nuvem privada, a infraestrutura atende exclusivamente uma organização, embora possa
+estar em datacenter próprio ou ser operada por terceiro. Ela ainda precisa oferecer
+características de nuvem, como provisionamento sob demanda, compartilhamento controlado,
+elasticidade dentro da capacidade instalada e medição. Comprar servidores isolados não
+cria, por si só, uma nuvem privada. Um ambiente OpenStack ou VMware dedicado é um exemplo;
+Azure Local pode levar recursos e gestão Azure para infraestrutura controlada pela
+organização\cite{ms_azure_local_overview}.
+
+\subsubsection{Nuvem híbrida}
+A nuvem híbrida integra ambientes privados e públicos que permanecem distintos, mas
+compartilham identidade, rede, dados ou aplicações. Uma empresa pode manter o sistema de
+vendas local e enviar exportações incrementais para análise na Azure. Essa arquitetura
+exige identidade federada, criptografia, observabilidade e conexão VPN ou dedicada, além
+de regras claras para transferência e recuperação. Azure Arc ilustra a gestão de recursos
+locais e multicloud a partir do plano de controle Azure\cite{ms_azure_arc}.
+
+\paragraph{Distinção de multicloud.}
+Há ainda a estratégia multicloud, em que serviços de dois ou mais provedores públicos são
+usados. Ela não é sinônimo de nuvem híbrida: usar Azure e AWS continua sendo multicloud
+mesmo sem infraestrutura privada. Para um acervo de petabytes, duplicar dados entre
+provedores pode acrescentar saída de rede, operações, duas políticas de segurança e duas
+rotinas de recuperação. Portanto, diversidade de provedor não deve ser tratada como
+redundância gratuita.
+
+\subsection{Objetos, blocos e arquivos}
+\subsubsection{Armazenamento de blocos}
+O armazenamento de blocos entrega um dispositivo dividido em unidades endereçáveis.
+O sistema operacional pode criar um sistema de arquivos sobre ele. É comum no caminho
+de leitura e escrita de um SGBD instalado em máquina virtual. Azure Managed Disks e
+Amazon EBS são exemplos: o volume é provisionado e anexado à computação, e a aplicação
+enxerga setores em vez de objetos nomeados.
+
+\subsubsection{Armazenamento de arquivos}
+O armazenamento de arquivos oferece diretórios e arquivos compartilhados por
+protocolos como SMB ou NFS. É útil quando aplicações precisam acessar uma estrutura
+de pastas comum, com nomes, permissões e acesso concorrente familiares a sistemas
+legados. Azure Files, Amazon EFS e Amazon FSx são exemplos. Diferentemente de um disco
+anexado a uma única VM, um compartilhamento pode atender vários clientes\cite{ms_files_billing,aws_storage_options}.
+
+\subsubsection{Armazenamento de objetos}
+O armazenamento de objetos guarda conteúdo e metadados sob uma chave, acessível por
+APIs. Azure Blob Storage e Amazon S3 são exemplos. Um arquivo Parquet no Blob Storage é
+um objeto do ponto de vista do serviço. Isso não significa que toda leitura precise
+transferir o arquivo inteiro: leitores podem buscar intervalos e colunas. Block blobs
+também admitem atualização de blocos com confirmação da lista, sem reenviar todo o
+conteúdo; essa operação difere de escrever setores de um disco\cite{ms_blob_intro,aws_s3,rev_putblock}.
+
+\subsubsection{Comparação e escolha para o estudo}
+As três interfaces resolvem problemas diferentes. Um volume de blocos apresenta baixa
+latência e atualizações no lugar, mas normalmente precisa ser anexado a uma máquina e
+ter seu sistema de arquivos administrado. Um compartilhamento de arquivos preserva
+diretórios, nomes, permissões e acesso concorrente, útil para aplicações legadas. Um
+armazenamento de objetos usa contêiner, chave e metadados; ele favorece grande escala e
+integração por API, mas não oferece a mesma semântica de um disco montado.
+
+No caso do estudo, Parquet, JSON e arquivos de controle ficam em objetos no ADLS Gen2. Os discos
+das VMs do Databricks servem ao processamento temporário; eles não substituem o acervo
+durável. Azure Files também não é usado, pois o pipeline não exige que várias máquinas
+montem um compartilhamento SMB ou NFS.
+
+Essa separação aparece na fatura. Objetos podem gerar capacidade em GiB-mês, requisições
+por dez mil operações, recuperação de dados e saída de rede. Discos são cobrados pela
+classe e capacidade provisionada, ainda que estejam parcialmente vazios. Sistemas de
+arquivos podem combinar capacidade, operações e vazão provisionada. Logo, ``armazenar
+1 TB'' não identifica sozinho a unidade faturável.
+
+\subsection{Data lake, data warehouse e formatos}
+\subsubsection{Data lake}
+Um \emph{data lake} organiza arquivos de diferentes origens e estágios de tratamento.
+No exemplo da empresa, a camada bruta conserva exportações de pedidos, clientes, produtos
+e cliques; a tratada padroniza tipos, remove duplicatas e registra linhas inválidas; a de
+consumo publica dados prontos para análise. Data lake não significa ``depósito sem
+regras'': é preciso definir catálogo, proprietário, esquema, particionamento, qualidade,
+retenção e controle de acesso.
+
+\subsubsection{Data warehouse}
+Um \emph{data warehouse} organiza dados para análise com regras consistentes e estruturas
+que relacionam fatos, como vendas, a dimensões, como produto e data. Ele privilegia uma
+visão integrada e estável para indicadores. Um motor SQL pode criar um warehouse lógico
+sobre arquivos do lake; nesse caso, os arquivos permanecem no armazenamento e a consulta
+é executada por outro serviço. Se a equipe optar por um pool SQL dedicado, passam a
+existir também capacidade computacional e armazenamento próprios do warehouse.
+
+\subsubsection{Lakehouse}
+O \emph{lakehouse} tenta unir arquivos abertos e econômicos a transações, catálogo e
+experiência de consulta típicos de um warehouse. Ele é uma arquitetura, não uma nova
+interface física de armazenamento. Na arquitetura recomendada, ADLS Gen2 conserva os
+objetos, Databricks mantém as tabelas Gold em Delta sob o Unity Catalog e um Databricks
+SQL Warehouse fornece a interface SQL ao Power BI\cite{ms_dbx_reference_architecture,ms_dbx_sql_warehouse}.
+
+\subsubsection{Formatos e organização física}
+
+Parquet é um formato colunar: valores da mesma coluna ficam organizados para permitir
+compressão e leitura seletiva. Uma consulta de faturamento pode precisar de data,
+categoria e valor, sem ler campos de endereço. Particionar por data também permite
+restringir os arquivos considerados. O benefício depende da consulta e da organização
+dos arquivos; não se deve aplicar um fator universal de redução\cite{rev_serverless}.
+
+Delta Lake acrescenta um registro de transações sobre arquivos e permite controlar
+versões e alterações de tabelas. É frequente em arquiteturas lakehouse. Compatibilidade
+depende das funcionalidades e versões usadas por quem escreve e por quem lê. O fluxo
+Databricks publica tabelas Gold em Delta para Databricks SQL; a alternativa com Mapping
+Data Flows publica Parquet para Synapse serverless. O volume principal é mantido igual
+na comparação; logs e operações adicionais do Delta permanecem na parcela auxiliar
+$D_{DB}$ por não terem sido medidos\cite{rev_delta,ms_dbx_reference_architecture}.
+
+Formato e organização alteram diretamente o custo do cenário. Se uma consulta mensal
+precisa de somente três colunas e uma partição de data, Parquet permite que o motor leia
+menos bytes do que leria em CSV sem particionamento. Arquivos muito pequenos, partições
+mal escolhidas e consultas que fazem várias varreduras podem aumentar requisições e bytes
+processados. Na alternativa Synapse, o modelo registra 700 TB processados por mês como
+hipótese mensurável. Databricks SQL usa outro medidor: DBU por hora ativa do warehouse.
+Nenhum dos dois custos é derivado automaticamente dos 3,5 PB armazenados.
+
+\section{Serviços e características da Azure}
+\subsection{Regiões, zonas e redundância}
+Uma \textbf{região} é uma localização geográfica em que a Azure oferece serviços.
+Uma \textbf{zona de disponibilidade} agrupa datacenters fisicamente separados dentro
+de uma região, com infraestrutura independente. Distribuir réplicas por zonas reduz a
+exposição a uma falha localizada; não resolve uma indisponibilidade da região inteira.
+O tráfego entre zonas da mesma região não é cobrado como transferência interzona,
+segundo a documentação atual\cite{ms_availability_zones}.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.12\textwidth}p{0.47\textwidth}p{0.33\textwidth}@{}}
+\toprule
+\textbf{Opção} & \textbf{Distribuição das cópias} & \textbf{Implicação} \\ \midrule
+\endfirsthead
+\textbf{Opção} & \textbf{Distribuição das cópias} & \textbf{Implicação} \\ \midrule
+\endhead
+\bottomrule
+\caption{Redundância da conta de armazenamento.}\endlastfoot
+LRS & Cópias locais em um datacenter. & Protege falhas locais de hardware. \\
+ZRS & Cópias síncronas em zonas da região. & Protege contra perda de zona. \\
+GRS & LRS na origem e cópia assíncrona em outra região. & Acrescenta proteção regional. \\
+GZRS & ZRS na origem e cópia assíncrona em outra região. & Combina proteção zonal e regional. \\
+\end{longtable}}
+
+LRS tem preço menor, mas concentra o domínio de falha. ZRS melhora a proteção contra
+perda de uma zona. A replicação geográfica acrescenta proteção regional e também
+distância, custos e possibilidade de atraso na réplica. As opções RA permitem leitura
+na região secundária. A redundância opera no nível da conta de armazenamento e é
+independente da frequência com que os arquivos são acessados\cite{ms_storage_redundancy}.
+
+\subsection{Hot, Cool, Cold e Archive}\label{sec:camadas-acesso}
+As camadas de acesso equilibram o preço de guardar e o preço de recuperar um dado.
+Hot atende acesso frequente. Cool e Cold reduzem o preço de capacidade e aumentam o
+custo de recuperação. As três são online. Archive é offline: o conteúdo precisa ser
+reidratado para uma camada online antes da leitura\cite{ms_blob_tiers}.
+
+Nesse contexto, \textbf{reidratar} significa tornar novamente online um \textbf{blob
+específico que está na camada Archive}. O serviço copia o blob arquivado ou altera sua
+camada para Hot ou Cool; só depois da conclusão desse processo seu conteúdo pode ser
+lido pelo Synapse, pelo Data Factory ou por uma aplicação. Não se ``reidrata a conta''
+inteira e não é obrigatório recuperar todo o acervo: reidratam-se apenas os objetos
+necessários. Durante a espera, os metadados do blob continuam visíveis, mas os bytes do
+conteúdo permanecem indisponíveis para leitura. A reidratação gera cobrança por GiB
+recuperado e por operações de leitura; a aplicação numérica ao conjunto consultado é
+detalhada na Seção~\ref{sec:cobranca-sql-archive}\cite{rev_rehydrate}.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.16\textwidth}p{0.34\textwidth}p{0.25\textwidth}p{0.17\textwidth}@{}}
+\toprule
+\textbf{Camada} & \textbf{Acesso e uso típico} & \textbf{Período mínimo} & \textbf{Capacidade} \\ \midrule
+\endfirsthead
+\textbf{Camada} & \textbf{Acesso e uso típico} & \textbf{Período mínimo} & \textbf{Capacidade} \\ \midrule
+\endhead
+\bottomrule
+\caption{Camadas de acesso, permanência mínima para faturamento e tarifa de capacidade. API oficial, East US, USD/GiB-mês, 10/09/2026.}\endlastfoot
+Hot ZRS & Online; dados consultados frequentemente. & Não há período mínimo. & 0,026 a 0,0239 \\
+Cool ZRS & Online; acesso menos frequente. & 30 dias desde a entrada do blob na camada. & 0,019 \\
+Cold ZRS & Online; leitura rara e recuperação mais cara. & 90 dias desde a entrada do blob na camada. & 0,004 \\
+Archive LRS & Offline; conteúdo exige reidratação antes da leitura. & 180 dias desde a entrada do blob na camada. & 0,00099 \\
+\end{longtable}}
+
+O período mínimo da tabela é uma \textbf{regra de faturamento aplicada a cada blob},
+contada desde sua criação na camada ou desde sua mudança para ela. Não é tempo mínimo
+para conseguir ler o objeto, SLA de disponibilidade nem proibição de removê-lo. Se um
+blob sair antes do prazo por exclusão, sobrescrita ou mudança de camada, a Azure pode
+cobrar a capacidade correspondente aos dias restantes. Por exemplo, tirar um blob de
+Cool após 10 dias deixa 20 dias faturáveis; tirar de Cold após 30 deixa 60; reidratar
+o próprio blob Archive por mudança de camada após 60 dias deixa 120 dias. Como
+alternativa, pode-se copiar o conteúdo para um novo blob Hot ou Cool e manter o original
+em Archive até completar 180 dias. Se o blob cumprir todo o período, não existe essa
+cobrança antecipada adicional. É possível saltar camadas; não há obrigação de passar por
+Hot, Cool e Cold antes de Archive\cite{ms_blob_tiers}.
+
+Archive não aceita ZRS. Por isso o cenário com ZRS nas camadas online e Archive em LRS
+usa duas contas. Mover dados de uma para a outra exige cópia e posterior exclusão da
+origem, após validação. Essa operação é diferente de alterar Hot para Cool dentro da
+mesma conta\cite{ms_blob_tiers,rev_copyblob}.
+
+\subsection{Disponibilidade, latência, durabilidade e segurança}\label{sec:caracteristicas}
+\textbf{Disponibilidade} descreve a possibilidade de utilizar o serviço. O SLA estabelece
+critérios de medição e créditos contratuais. \textbf{Durabilidade} descreve a preservação
+dos dados. A documentação anuncia pelo menos onze noves para LRS, doze para ZRS e
+dezesseis para opções geográficas; esses números não equivalem à chance de uma consulta
+responder dentro de um prazo\cite{ms_storage_redundancy}.
+
+\textbf{Latência} é o tempo de resposta de uma operação; \textbf{vazão} é a quantidade
+transferida por unidade de tempo. Uma consulta pode sofrer com muitas operações pequenas
+mesmo quando a rede tem boa capacidade. Camadas online oferecem acesso imediato, mas o
+tempo final depende de leitura, processamento, concorrência e resultado. Em Archive,
+há uma espera adicional de reidratação. Prazos típicos por objeto não devem ser
+extrapolados como promessa para petabytes\cite{rev_rehydrate}.
+
+\textbf{RPO} representa quanto dado recente se admite perder; \textbf{RTO}, quanto tempo
+se admite levar para recuperar a operação. São objetivos de negócio que orientam a
+arquitetura. Replicação não substitui backup: uma exclusão autorizada pode se propagar.
+Proteção contra exclusão, versionamento e cópias independentes devem ser avaliados
+conforme risco e retenção\cite{ms_storage_redundancy,ms_blob_security}.
+
+A Azure oferece criptografia, autenticação por Microsoft Entra ID, autorização por
+papéis e opções de isolamento de rede. A organização deve classificar os dados e dar
+acesso mínimo a cada identidade. Escolher uma região é parte da decisão de residência;
+por si só não demonstra conformidade jurídica. O estudo não emite parecer de LGPD.
+Segredos não devem ser gravados em notebooks ou arquivos de configuração versionados
+\cite{ms_shared_responsibility,rev_db_best}.
+
+Escalar requer considerar limites de conta, serviços e fontes. A capacidade padrão
+publicada de uma conta de armazenamento é 5 PiB; o acervo de 3,5 PB corresponde a
+cerca de 3,11 PiB. Ainda assim, quotas de requisições, partições concentradas ou a
+velocidade de extração podem limitar a solução antes da capacidade total
+\cite{ms_scalability_account}. Aumentar núcleos não elimina esses gargalos.
+
+\subsection{Catálogo dos serviços exigidos}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.36\textwidth}p{0.58\textwidth}@{}}
+\toprule
+\textbf{Serviço} & \textbf{Uso principal} \\ \midrule
+\endfirsthead
+\textbf{Serviço} & \textbf{Uso principal} \\ \midrule
+\endhead
+\bottomrule
+\caption{Serviços solicitados no roteiro e seu papel.}\endlastfoot
+Azure Virtual Machines & Máquinas virtuais para aplicações e SGBDs administrados pelo cliente. \\
+Azure Blob Storage / ADLS Gen2 & Objetos e data lake; ADLS Gen2 acrescenta namespace hierárquico. \\
+Azure Managed Disks & Discos para máquinas virtuais. \\
+Azure Files & Arquivos compartilhados por SMB ou NFS. \\
+Azure SQL Database & Banco relacional gerenciado; cargas transacionais. \\
+Azure Cosmos DB & Banco distribuído para modelos NoSQL e acesso de aplicações. \\
+Azure Database for PostgreSQL & PostgreSQL gerenciado em Flexible Server. \\
+Azure Database for MySQL & MySQL gerenciado em Flexible Server. \\
+Azure Synapse Analytics & Análise com SQL e outros motores; serverless cobra dados processados. \\
+Azure Databricks SQL & Data warehouse sobre tabelas do lakehouse; serverless cobra DBU por hora ativa. \\
+\end{longtable}}
+
+Os serviços de banco de dados não precisam ser usados simultaneamente. A empresa
+fictícia utiliza cópias dos sistemas transacionais para análise, reduzindo o impacto de
+varreduras extensas no sistema de vendas. A arquitetura recomendada usa Databricks SQL
+para consultar as tabelas Gold e atender o Power BI. Synapse serverless permanece como
+alternativa comparativa e como serviço DWaaS solicitado pelo roteiro.
+
+\section{Caso de estudo: da origem à consulta}
+\subsection{Volume, fontes e retenção}
+Considera-se uma empresa de comércio eletrônico com quatro conjuntos de entrada:
+pedidos e pagamentos; clientes; produtos; e eventos de navegação. Para isolar o custo
+Azure, as fontes disponibilizam exportações incrementais em arquivos, acessíveis por
+HTTPS. O custo de produzir essas exportações fica fora da conta; em uma implantação
+híbrida seria preciso dimensionar conectividade e, quando necessário, um runtime local.
+
+Os 3,5 PB representam \textbf{o acervo tratado}, incluindo resultados analíticos
+permanentes, e não a soma de três cópias integrais. O acervo cobre sessenta meses em
+regime estacionário. A quantidade que entra substitui, em volume, a que atinge o fim
+da retenção. Em unidades decimais:
+\[
+V_{\text{mês}}=\frac{3.500\ \mathrm{TB}}{60}=58,333\ \mathrm{TB},\qquad
+V_{\text{dia}}=\frac{58,333}{30}=1,944\ \mathrm{TB}.
+\]
+O volume bruto diário é estimado em duas vezes o tratado: 3,889 TB. Esse fator reúne
+diferenças de formato, compressão e descarte; não foi medido. Dados brutos permanecem
+por sete dias, aproximadamente 27,222 TB, e o intermediário de um lote ocupa 1,944 TB
+por um dia. Os dois adicionais ficam em Hot ZRS. As proporções serão variadas na
+análise de sensibilidade.
+
+A retenção bruta de sete dias pressupõe que a origem consiga fornecer novamente os
+dados caso uma falha seja descoberta depois. Se a origem não conservar histórico, será
+necessário aumentar a retenção ou manter uma cópia independente. Essa mudança altera
+o armazenamento e o custo de recuperação.
+
+\subsection{Camadas de qualidade e fluxo de execução}
+Uma organização progressiva separa dados \textbf{brutos}, \textbf{validados} e
+\textbf{preparados para análise}. A arquitetura medallion usa os nomes Bronze, Silver
+e Gold para representar esse refinamento\cite{rev_medallion}. Aqui os nomes descrevem
+qualidade e finalidade, não duplicação obrigatória do acervo. Também não equivalem a
+Hot, Cool ou Archive: um resultado Gold antigo pode estar arquivado.
+
+\begin{landscape}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{img/fluxo-4-2.pdf}
+\caption{Fluxo profissional de ingestão, promoção de qualidade, publicação e consumo.}
+\label{fig:fluxo-diario}
+\end{figure}
+\end{landscape}
+
+O Data Factory inicia o lote, controla dependências e tentativas e registra identificador,
+checkpoint, manifesto e contagens. A escrita na Bronze é idempotente e preserva os dados
+originais com metadados de auditoria. Assim, uma repetição do lote não produz duplicação
+silenciosa e uma investigação posterior consegue reconstruir o que foi recebido.
+
+A promoção para Silver não é um único teste. O motor verifica contrato e evolução de
+esquema; mede completude, validade, unicidade, consistência, atualidade e integridade
+referencial; padroniza tipos e chaves; remove duplicatas; enriquece os registros e protege
+campos sensíveis. Em seguida, reconcilia contagens, chaves e somas de controle com a
+origem. Regras críticas devem ter aprovação integral, enquanto indicadores não críticos
+usam limites definidos pelo proprietário do dado. O lote somente é promovido quando o
+gate de qualidade registra as evidências e aprova todos os critérios aplicáveis.
+
+Falhas seguem para quarentena versionada com o registro afetado, a regra violada, o lote
+e a causa conhecida. A correção gera um novo processamento, sem apagar o dado original
+nem a evidência da falha. Depois da Silver, regras de negócio formam o produto Gold, que
+passa por contrato, reconciliação de totais, testes de regressão e aceite antes de uma
+publicação atômica. Logs, métricas, alertas, SLA, custo, catálogo, linhagem e controles de
+segurança acompanham o fluxo de ponta a ponta.
+
+O caso representa ETL/ELT: extração obtém os dados; carga os grava no destino;
+transformação aplica regras. Como o conteúdo chega primeiro ao lake e depois é
+tratado, o fluxo se aproxima de ELT. Essa classificação descreve a ordem das etapas,
+não o nome do produto que as executa.
+
+\subsection{Data Factory, Lakeflow Jobs e Databricks SQL}
+\textbf{O Data Factory faz a orquestração externa; o Lakeflow Jobs coordena o trabalho
+interno do Databricks.} O ADF agenda e copia os incrementos, mantém o \emph{watermark},
+resolve dependências entre serviços e aciona uma execução versionada. Dentro dessa
+execução, um Job organiza as tarefas Bronze--Silver--Gold, suas dependências e
+retentativas. Essa divisão evita duplicar a mesma lógica em dois orquestradores e é
+compatível com a arquitetura de referência da Microsoft\cite{rev_adf_notebook,ms_dbx_reference_architecture}.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.25\textwidth}p{0.69\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{Responsabilidade} \\ \midrule
+\endfirsthead
+\textbf{Componente} & \textbf{Responsabilidade} \\ \midrule
+\endhead
+\bottomrule
+\caption{Divisão de responsabilidades na alternativa com Databricks.}\endlastfoot
+Data Factory & Agendamento externo, cópia incremental, \emph{watermark}, parâmetros, dependências entre serviços e acionamento do Job. \\
+Lakeflow Jobs & Dependências internas, tarefas Bronze--Silver--Gold, retentativas de tarefa, métricas e estado da execução. \\
+ADLS Gen2 & Persistência da entrada e dos dados auxiliares; tabelas Delta nas camadas do lakehouse. \\
+Databricks SQL & \emph{SQL warehouse} para consultar a Gold governada no Unity Catalog e atender o Power BI. \\
+Power BI & Importação ou DirectQuery somente sobre produtos Gold publicados. \\
+Equipe & Definir regras, permissões, qualidade, retenção, SLA e critérios de aceitação. \\
+\end{longtable}}
+
+O ADF aciona uma única unidade de execução do Databricks e acompanha seu resultado;
+não se mantém um segundo agendamento diário concorrente. Falhas transitórias de uma
+tarefa são tratadas no Job, enquanto o ADF decide sobre a repetição do lote completo e
+o avanço do \emph{watermark}. A transformação continua precificada com computação de
+Jobs clássica; o consumo analítico usa um \emph{SQL warehouse} serverless, cuja cobrança
+é separada em DBU-hora\cite{rev_adf_job,ms_dbx_sql_warehouse,ms_dbx_sql_dbu}.
+
+Os parâmetros conceituais são identificador do lote, fonte, início e fim do intervalo
+incremental, caminhos e versão do código. O resultado inclui situação da execução,
+contagens de entrada e saída, rejeições e caminho do manifesto publicado. Regras de
+negócio ficam no código versionado do Databricks. O Power BI acessa apenas a Gold pelo
+\emph{SQL warehouse}; Unity Catalog, identidades gerenciadas e privilégios mínimos
+controlam esse limite de consumo.
+
+\subsection{Confiabilidade do processamento}
+O \emph{marcador de progresso}, ou watermark, identifica o último intervalo confirmado.
+Ele só avança após publicação bem-sucedida. O identificador do lote permite reconhecer
+uma repetição: reexecutar deve produzir o mesmo resultado, sem duplicar pedidos. Essa
+propriedade é chamada idempotência.
+
+Atualizações e exclusões precisam aparecer na exportação incremental, com chave,
+versão e tipo de operação. Um filtro pela data de criação não captura, sozinho, um
+pedido alterado depois. Dados atrasados exigem uma janela de reconciliação; o modelo
+reserva leitura adicional de partições tratadas equivalente a um lote por dia. O volume
+tratado diário representa a saída física total publicada, incluindo partições reescritas;
+se as correções ampliarem esse volume, é necessário ajustar a premissa.
+
+A validação verifica tipos, campos obrigatórios, unicidade de chaves e reconciliação
+das contagens. Registros inválidos vão para uma área de rejeição com a mesma retenção
+do bruto. Um resultado em preparação não deve ficar visível como se estivesse completo.
+O fluxo grava em caminho temporário, valida e troca a referência da versão publicada.
+Com Parquet, essa disciplina de publicação é responsabilidade da aplicação.
+
+Retentativas limitadas atendem falhas transitórias; erros de regra ou esquema exigem
+intervenção. A retomada parte da etapa falha, preservando os lotes anteriores. Credenciais
+ficam em mecanismos próprios de segredo, e identidades de serviço recebem o mínimo de
+acesso necessário. Código e configuração são versionados; logs registram duração,
+volume, rejeições e falhas\cite{rev_db_best}. A operação acompanha atraso e custo por lote,
+além do sucesso técnico da execução.
+
+\subsection{Consultas e arquivamento}
+O Databricks SQL permite consultar as tabelas Gold do lakehouse com SQL. Uma consulta
+de faturamento por categoria lê os dados relevantes, aplica filtros e junções e produz
+agregações. O serviço gerencia a computação e cobra DBUs pelas horas ativas do warehouse.
+Na alternativa MDF, o Synapse serverless consulta Parquet diretamente no lake e cobra
+dados processados; nenhum caminho exige copiar todo o acervo para um pool dedicado
+\cite{ms_dbx_sql_warehouse,rev_serverless}.
+
+A carga de referência varre 350 TB por mês, concentrados nos três meses mais recentes.
+Na alternativa Synapse, adota-se fator 2 entre dados varridos e processados, totalizando 700 TB faturados. Esse
+fator representa leituras, resultados intermediários e eventuais escritas, e precisa ser
+medido por consulta em uma implantação\cite{ms_synapse_data_processed}.
+
+O cenário com ciclo de vida mantém os primeiros três meses em Hot, os nove seguintes
+em Cool, os 24 seguintes em Cold e os últimos 24 em Archive. Manter três anos online
+é uma hipótese de negócio para investigações históricas ocasionais, cuja frequência
+não está incluída nas consultas centrais. Cada investigação deve acrescentar leitura e
+recuperação. Se essa exigência não existir, uma política mais agressiva pode ser melhor.
+
+\section{Custo de armazenar e consultar 3,5 PB}
+\subsection{Unidades e componentes}
+O volume decimal do enunciado corresponde a 3.259.629,01 GiB, pois
+$3,5\times10^{15}/2^{30}$. O Blob publica capacidade em GB binários, enquanto o
+volume de entrada foi definido em TB decimais. O modelo converte os bytes antes de
+aplicar tarifas e não arredonda a base durante os cálculos\cite{azure_blob_pricing}.
+
+Cada linha da conta é calculada como \emph{quantidade medida vezes tarifa}. Para não
+misturar fenômenos diferentes, o estudo separa cinco famílias:
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}p{0.20\textwidth}p{0.25\textwidth}p{0.24\textwidth}p{0.23\textwidth}@{}}
+\toprule
+\textbf{Família} & \textbf{O que é medido} & \textbf{Exemplo de tarifa} & \textbf{O que faz variar} \\ \midrule
+\endfirsthead
+\textbf{Família} & \textbf{O que é medido} & \textbf{Exemplo de tarifa} & \textbf{O que faz variar} \\ \midrule
+\endhead
+\bottomrule
+\caption{Dimensões de cobrança mantidas separadas no modelo.}\endlastfoot
+Capacidade & GiB armazenados durante o mês & USD/GiB-mês por camada e redundância & volume, dias de permanência e faixa \\
+Operações & requisições de leitura e escrita & USD por 10 mil operações & tamanho de bloco, arquivos e chamadas do cliente \\
+Recuperação & GiB retirados de camada de baixo acesso & USD/GiB recuperado & bytes lidos de Cool, Cold ou Archive \\
+Processamento & bytes consultados ou capacidade por tempo & USD/TB no Synapse; USD/DBU-h no Databricks SQL; DIU-h, vCore-h, nó-h e DBU-h no fluxo & dados varridos, recursos e duração \\
+Rede & bytes que saem para outro destino faturável & USD/GB por faixa de egress & destino, região e volume mensal \\
+\end{longtable}}
+
+Uma mesma leitura pode gerar mais de uma família. Ler um blob Cold, por exemplo, pode
+somar operação de leitura e recuperação por GiB; se o resultado sair para a internet,
+há ainda rede. O preço baixo de capacidade de Cold ou Archive não inclui esses outros
+medidores. A redundância também está embutida no SKU: Hot/Cool/Cold deste cenário usam
+ZRS, enquanto Archive usa LRS. Não se multiplica a tarifa por três cópias físicas, pois
+o preço ZRS publicado já remunera a redundância do serviço.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}p{0.17\textwidth}p{0.18\textwidth}p{0.18\textwidth}p{0.19\textwidth}p{0.19\textwidth}@{}}
+\toprule
+\textbf{Camada/SKU} & \textbf{Capacidade} & \textbf{Leitura} & \textbf{Escrita} & \textbf{Recuperação} \\ \midrule
+\endfirsthead
+\textbf{Camada/SKU} & \textbf{Capacidade} & \textbf{Leitura} & \textbf{Escrita} & \textbf{Recuperação} \\ \midrule
+\endhead
+\bottomrule
+\caption{Medidores usados, East US, USD, Consumption, 10/09/2026. Capacidade em USD/GiB-mês; operações por 10 mil; recuperação por GiB.}\endlastfoot
+Hot ZRS & 0,026 / 0,025 / 0,0239 & 0,005 & 0,081 & não se aplica \\
+Cool ZRS & 0,019 & 0,013 & 0,13 & 0,01 \\
+Cold ZRS & 0,004 & 0,13 & 0,26 & 0,03 \\
+Archive LRS & 0,00099 & 6,50 & 0,13 & 0,02 padrão; 0,10 prioritária \\
+\end{longtable}}
+
+As tarifas acima vieram do produto \emph{General Block Blob v2 Hierarchical
+Namespace} na Azure Retail Prices API. O cenário usa somente os medidores que sua
+atividade aciona; a tabela inclui a recuperação de Cool para tornar comparável a regra
+de cobrança, embora o cálculo central não leia o acervo Cool. Exclusão antes do mínimo
+gera outro medidor: US\$ 0,019/GiB em Cool, US\$ 0,004/GiB em Cold e US\$ 0,00099/GiB
+em Archive, proporcional ao período restante\cite{azure_prices_blob_hns,ms_blob_tiers}.
+
+Em Hot, a cobrança é graduada: até 51.200 GiB a US\$ 0,026; os 460.800 GiB seguintes
+a US\$ 0,025; acima disso a US\$ 0,0239. Por exemplo, o armazenamento do acervo
+inteiro em Hot é:
+\[
+C_H=51.200(0,026)+460.800(0,025)+(V-512.000)(0,0239).
+\]
+Não se aplica a última tarifa a todo o volume. Para o ciclo de vida, usa-se
+$C_H(0,05V)+0,15V(0,019)+0,40V(0,004)+0,40V(0,00099)$.
+As parcelas em Cool e Cold usam ZRS; Archive usa LRS.
+
+O subtotal de capacidade do cenário B pode, portanto, ser auditado camada a camada:
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}p{0.20\textwidth}r r r@{}}
+\toprule
+\textbf{Parcela} & \textbf{Volume (GiB)} & \textbf{Tarifa} & \textbf{USD/mês} \\ \midrule
+\endfirsthead
+\textbf{Parcela} & \textbf{Volume (GiB)} & \textbf{Tarifa} & \textbf{USD/mês} \\ \midrule
+\endhead
+\bottomrule
+\caption{Memória do armazenamento do cenário B.}\endlastfoot
+Hot ZRS, 5\% & 162.981,45 & por faixas & 4.125,74 \\
+Cool ZRS, 15\% & 488.944,35 & 0,019 & 9.289,94 \\
+Cold ZRS, 40\% & 1.303.851,60 & 0,004 & 5.215,41 \\
+Archive LRS, 40\% & 1.303.851,60 & 0,00099 & 1.290,81 \\
+\textbf{Total de capacidade} & \textbf{3.259.629,01} & & \textbf{19.921,90} \\
+\end{longtable}}
+
+No cenário A, $C_H(V)$ resulta em US\$ 78.519,53/mês. No C, o acervo integral em
+Archive custa $V(0,00099)=$ US\$ 3.227,03 e a cópia Hot de 5\% custa US\$ 4.125,74,
+somando US\$ 7.352,77 de capacidade. Esses valores são ocupação mensal em regime
+estacionário; a carga inicial e meses incompletos exigem ponderar volume por tempo.
+
+As operações dependem do cliente e do tamanho das requisições. Como envelope,
+consideram-se leituras em unidades de 4 MiB e escritas nessas unidades mais uma
+confirmação por arquivo médio de 256 MiB. Isso substitui a aproximação anterior de
+uma operação por arquivo. Listagens, metadados e fragmentação podem gerar operações
+adicionais; a contagem final deve ser observada no faturamento\cite{azure_blob_pricing}.
+
+\subsection{Três políticas de armazenamento}
+O cenário A mantém todo o histórico online em Hot ZRS. O B usa ciclo de vida em duas
+contas. O C mantém o histórico em Archive LRS e cria uma cópia Hot do conjunto
+consultado no mês. A cópia C é descartada no fim de cada mês; portanto o nome
+``tudo Archive'' descreve o acervo principal, não ausência absoluta de espaço online.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.4\textwidth}p{0.17\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{A: Hot} & \textbf{B: ciclo} & \textbf{C: Archive} \\ \midrule
+\endfirsthead
+\textbf{Componente} & \textbf{A: Hot} & \textbf{B: ciclo} & \textbf{C: Archive} \\ \midrule
+\endhead
+\bottomrule
+\caption{Armazenamento e consultas: subtotais modelados em USD/mês. Tarifas oficiais de 10/09/2026; consumos hipotéticos.}\endlastfoot
+Acervo & 78.519,53 & 19.921,90 & 7.352,77 \\
+Operações & 156,14 & 529,04 & 568,59 \\
+Recuperação Cold para cópia & 0,00 & 1.629,81 & 0,00 \\
+Execução da cópia entre contas & 0,00 & 240,00 & 0,00 \\
+Reidratação padrão & 0,00 & 0,00 & 3.683,38 \\
+Databricks SQL (Medium, 6 h/dia) & 3.024,00 & 3.024,00 & 3.024,00 \\
+Saída de resultados & 426,30 & 426,30 & 426,30 \\
+Subtotal & 82.125,97 & 25.771,05 & 15.055,04 \\
+\end{longtable}}
+
+Os valores do C são financeiros, sem garantia de conclusão das recuperações dentro
+do mês. Não são uma alternativa operacional equivalente para consultas imediatas.
+Manter a cópia entre meses reduz recuperação repetida e merece avaliação específica.
+As três políticas compartilham a mesma carga funcional de consulta e as mesmas seis
+horas ativas de Databricks SQL para facilitar a comparação.
+
+A linha ``Operações'' pode ser reproduzida sem tratá-la como uma taxa genérica. No
+cenário A, a escrita da entrada mensal custa US\$ 114,41 e as leituras dos 350 TB
+consultados custam US\$ 41,72, totalizando US\$ 156,14. No cenário B:
+
+{\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}p{0.68\textwidth}r@{}}
+\toprule
+\textbf{Operação faturada no cenário B} & \textbf{USD/mês} \\ \midrule
+\endfirsthead
+\textbf{Operação faturada no cenário B} & \textbf{USD/mês} \\ \midrule
+\endhead
+\bottomrule
+\caption{Abertura dos US\$ 529,04 de operações Blob no cenário B.}\endlastfoot
+Escrita da entrada mensal em Hot & 114,41 \\
+Leituras Hot associadas às consultas & 41,72 \\
+Confirmações da mudança para Cool & 2,83 \\
+Confirmações da mudança para Cold & 5,65 \\
+Leituras Cold para a cópia mensal & 180,80 \\
+Escritas da cópia na conta Archive & 183,63 \\
+\textbf{Total de operações} & \textbf{529,04} \\
+\end{longtable}}
+
+No cenário C, as operações online/ingestão são US\$ 183,63 para escrever a entrada em
+Archive, US\$ 343,24 para formar a cópia Hot e US\$ 41,72 para lê-la, somando US\$
+568,59. A linha separada ``Reidratação padrão'', de US\$ 3.683,38, contém US\$
+3.259,63 de recuperação de 162.981,45 GiB a US\$ 0,02/GiB e US\$ 423,75 de operações
+de leitura Archive. Essa abertura evita contar a mesma requisição novamente na linha
+``Operações''.
+
+\subsection{Movimentação da conta online para a conta Archive}
+``Entre contas'' significa, especificamente, copiar objetos de uma \textbf{conta de
+armazenamento online} com namespace hierárquico e redundância ZRS, onde residem Hot,
+Cool e Cold, para uma \textbf{segunda conta de armazenamento LRS}, habilitada para
+Archive. Não se trata de contas bancárias, assinaturas diferentes ou transferência
+entre empresas. A separação é necessária porque Archive não é oferecido com ZRS no
+SKU adotado.
+
+O caminho mensal é: a coorte que completou sua permanência em Cold é lida na conta
+online; a atividade Copy do Data Factory grava novos blobs na conta Archive; o pipeline
+confere quantidade, tamanho e integridade; somente depois exclui os blobs Cold. Durante
+a cópia pode haver ocupação temporária nos dois destinos. Em regime estacionário, a
+coorte mensal tem 54.327,15 GiB, isto é, $V/60$.
+
+Há quatro categorias possíveis de cobrança, que não devem ser confundidas:
+
+\begin{enumerate}
+\item \textbf{Recuperação Cold}: a leitura retira 54.327,15 GiB da camada Cold e cobra
+US\$ 0,03/GiB, resultando em
+\[
+54.327,15\times 0,03 = \text{US\$ }1.629,81\text{/mês}.
+\]
+\item \textbf{Operações Blob}: ler Cold custa US\$ 0,13 por 10 mil operações; escrever
+Archive custa US\$ 0,13 por 10 mil. No envelope de requisições adotado, essas parcelas
+são US\$ 180,80 e US\$ 183,63. Elas estão dentro dos US\$ 529,04 da linha ``Operações''
+do cenário B, junto das escritas de ingestão, leituras de consulta e mudanças de camada.
+\item \textbf{Execução do Data Factory}: o runtime que conduz a cópia usa 32 DIU por
+uma hora diária. Assim, $32\times1\times30\times0,25=$ US\$ 240,00/mês. Trata-se de
+capacidade-tempo do serviço de cópia, não de preço por GiB.
+\item \textbf{Rede}: como as duas contas e o Data Factory estão em East US, o modelo
+atribui US\$ 0 de egress regional a essa cópia. Isso não torna a movimentação gratuita:
+recuperação, operações e DIU-h continuam existindo. Se o destino estivesse em outra
+região ou provedor, seria necessário acrescentar o medidor de rede aplicável.
+\end{enumerate}
+
+A movimentação acontece fora do caminho crítico de publicação do lote novo e a exclusão
+da origem só ocorre após validação\cite{rev_copyblob,rev_adf_copy}.
+
+DIU é uma unidade de capacidade do runtime de cópia do Data Factory. Ela não equivale
+a GiB nem a núcleo de CPU. A quantidade de DIUs e a duração são hipóteses de execução.
+
+\subsection{Cobrança da consulta SQL, saída e restrições de Archive}\label{sec:cobranca-sql-archive}
+Na arquitetura recomendada, o Power BI lê as tabelas Gold por um \emph{Databricks SQL
+warehouse}. Uma consulta à Azure Retail Prices API em 10/09/2026 registra o medidor
+\emph{Premium Serverless SQL DBU}
+em East US por US\$ 0,70/DBU-h. A documentação vigente atribui 24 DBU/h ao tamanho
+Medium. Com seis horas ativas por dia e desligamento automático, a hipótese central é
+\[
+C_{DBSQL}=24\times6\times30\times0,70=\text{US\$ }3.024,00\text{/mês}.
+\]
+Essa é uma hipótese de capacidade-tempo, não um benchmark: concorrência, cache,
+complexidade das consultas e modo Import ou DirectQuery do Power BI alteram as horas
+ativas\cite{azure_prices_dbx_sql,ms_dbx_sql_dbu,ms_dbx_bi_settings}.
+
+Como alternativa, o Synapse serverless permanece comparável. A mesma API oficial
+registra US\$ 5,00/TB processado; sob a hipótese anterior de 700 TB/mês, custa
+US\$ 3.500,00. O ponto de equilíbrio com o warehouse Medium é
+$3.500/(24\times0,70)=208,33$ h/mês, ou 6,94 h/dia. Abaixo disso, Databricks SQL é
+mais barato na premissa adotada; acima disso, Synapse pode ser mais econômico, antes
+de diferenças de desempenho e governança\cite{azure_prices_synapse,ms_synapse_data_processed}.
+Como sensibilidade, manter o Medium ativo por 3, 6 ou 12 h/dia custa, somente em SQL,
+US\$ 1.512,00, US\$ 3.024,00 ou US\$ 6.048,00 por mês, respectivamente.
+
+No Synapse, o consumo mensal de 700 TB é uma \textbf{hipótese de carga}, não uma tarifa: são 350
+consultas por mês, com média de 2 TB processados por consulta. Portanto,
+\[
+N_q=350,\qquad d_q=2\ \mathrm{TB},\qquad
+C_{SQL}=N_qd_q(5)=350\times2\times5=\text{US\$ }3.500,00.
+\]
+``Dados processados'' são os bytes que o motor precisa ler para concluir as consultas.
+Não são 700 TB novos armazenados, nem 700 TB enviados ao usuário. Seleção de colunas,
+Parquet, partições e filtros podem reduzir a leitura; múltiplas varreduras e arquivos mal
+organizados podem aumentá-la. Em produção, o valor deve ser substituído pela métrica de
+dados processados exibida pelo próprio Synapse e controlado por limites diários, semanais
+ou mensais.
+
+O armazenamento de 3,5 PB é cobrado pelo Blob Storage independentemente de haver
+consulta. O SQL acrescenta US\$ 3.024 no caso Databricks ou US\$ 3.500 na alternativa
+Synapse, conforme medidores distintos. A saída para a internet é
+uma terceira linha: para
+5.000 GB decimais de resultados enviados à internet, a primeira faixa gratuita de
+100 GB deixa $(5.000-100)\times0,087=\text{US\$ }426,30$. Não se multiplica o
+volume integral do acervo por uma tarifa de consulta\cite{azure_bandwidth_pricing,ms_synapse_data_processed}.
+
+O limite publicado de 10 GiB/h por conta no contexto de recuperação prioritária
+resultaria, se aplicado ao conjunto mensal distinto de cerca de 162.981 GiB, em
+aproximadamente 1,9 anos. É uma estimativa condicional, não o prazo geral da recuperação
+padrão usada na conta financeira. A fonte alerta para limites e atrasos em operações
+em massa\cite{rev_rehydrate}. A conclusão segura é que Archive exige planejamento
+de recuperação e não oferece leitura SQL imediata.
+
+Retirar todo o acervo pela internet ultrapassa a faixa pública de 500 TB/mês; o estudo
+não converte a última tarifa em uma cotação de 3,5 PB. Também há condições de crédito
+para clientes que deixam a Azure\cite{azure_bandwidth_pricing}. Para reservas, os blocos
+contratados precisam corresponder a camada, região e redundância: aplicar proporcionalmente
+a tarifa de um bloco de 1 PiB a qualquer volume seria apenas uma aproximação otimista.
+Por isso o total principal permanece por consumo, sem desconto fictício.
+
+\subsection{Reconciliação até o custo mensal do projeto}
+O cenário B é a política adotada na comparação de processamento. Seu custo base fecha em:
+\[
+\begin{split}
+C_B={}&19.921,90_{\text{capacidade}}+529,04_{\text{operações}}
++1.629,81_{\text{recuperação}}\\
+&+240,00_{\text{cópia}}+3.024,00_{\text{DBSQL}}+426,30_{\text{rede}}
+=\text{US\$ }25.771,05.
+\end{split}
+\]
+Depois se adicionam as despesas do fluxo diário. As parcelas comuns às alternativas
+somam US\$ 1.770,79: ingestão ADF (US\$ 720,00), controle e monitoramento (US\$ 0,65),
+capacidade Hot bruta/intermediária (US\$ 679,09) e operações adicionais do lake
+(US\$ 371,05). A seção seguinte abre os medidores e as fórmulas desses valores.
+
+Assim, os dois resultados reconciliados são:
+\[
+C_{MDF}=26.247,05+1.770,79+3.934,80
+=\text{US\$ }31.952,64+D_{MDF},
+\]
+\[
+\begin{split}
+C_{DB}={}&25.771,05+1.770,79+1.200,42_{\text{VM}}+972,00_{\text{DBU}}\\
+&+188,17_{\text{discos}}+0,045_{\text{atividade externa}}
+=\text{US\$ }29.902,48+D_{DB}.
+\end{split}
+\]
+$D_{MDF}$ e $D_{DB}$ não são descontos nem valores zero: representam auxiliares cuja
+quantidade não foi observada. Também ficam fora suporte, pessoal, tributos, BI, extração
+nas fontes e rede privada. Portanto, os números são subtotais mensais reproduzíveis do
+escopo técnico modelado, não o custo total de propriedade da empresa.
+
+\section{Data Factory versus Data Factory com Databricks}
+\subsection{Mesmo resultado funcional, arquiteturas de ponta a ponta}
+As alternativas compartilham fontes, volume, regras de validação, retenção e Power BI,
+mas não a camada de serving. Na alternativa MDF, o Data Factory transforma para
+Parquet e o Synapse serverless consulta o lake. Na alternativa DB, o ADF aciona um
+Lakeflow Job, que publica Delta governado pelo Unity Catalog, e o Databricks SQL serve
+as tabelas Gold. Comparar apenas a cópia do ADF com o processamento completo do
+Databricks produziria uma comparação inadequada.
+
+Mapping Data Flows pode reduzir a quantidade de código escrita pela equipe e oferece
+transformações visuais e monitoramento integrado. Databricks permite organizar bibliotecas,
+testes e transformações mais específicas em código, exigindo familiaridade com Spark.
+Ambos precisam de testes de qualidade e desempenho. A escolha depende também da equipe,
+da complexidade das regras e da operação, além da fatura\cite{rev_adf_performance,rev_db_best}.
+
+\subsection{Janela diária e configuração para estimativa}
+Reservam-se 1,5 h para ingestão, 6 h faturadas para transformação e 0,5 h para validação
+final, publicação e margem. Nas seis horas de transformação, 15 minutos são uma provisão
+de inicialização e 5,75 h são execução útil. A inicialização real precisa ser medida.
+Adota-se 64 DIU na ingestão, divididas em quatro atividades de 16 DIU por 1,5 h cada.
+
+Para transformar, compara-se MDF General Purpose com 80 vCores totais (64 de workers
+e 16 de driver) a Databricks com oito workers DS13 v2 e um driver do mesmo tipo.
+Cada DS13 v2 tem 8 vCPUs e 56 GiB; a tabela oficial de Jobs sem Photon informa 2 DBU
+por nó-hora. Utiliza-se Premium Jobs Compute, sem Spot, sem Photon e com runtime LTS.
+São configurações de referência, não escolhas comprovadamente ótimas
+\cite{rev_adf_ir,rev_db_pricing,rev_db_config}.
+
+O driver coordena tarefas e os workers processam partições. Embora as configurações
+tenham 64 núcleos de workers, isso não estabelece igualdade de desempenho: processadores,
+memória, distribuição e execução diferem. Databricks é encerrado após o job; MDF não
+mantém sessão de debug ou TTL ocioso no caso central.
+
+Para ler o bruto diário em 1,5 h, a ingestão deve sustentar aproximadamente
+720,16 MB/s, somando as quatro fontes. Para processá-lo nas 5,75 h úteis, a
+vazão de entrada necessária é 187,87 MB/s. Junções, redistribuição e gravação
+acrescentam trabalho. Esses valores são requisitos a testar; 64 DIU ou 64 núcleos
+não garantem que eles sejam alcançados.
+
+\subsection{Tarifas e despesas comuns}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.45\textwidth}p{0.27\textwidth}p{0.18\textwidth}@{}}
+\toprule
+\textbf{Medidor} & \textbf{Unidade} & \textbf{Tarifa} \\ \midrule
+\endfirsthead
+\textbf{Medidor} & \textbf{Unidade} & \textbf{Tarifa} \\ \midrule
+\endhead
+\bottomrule
+\caption{Tarifas do fluxo, East US, USD, Consumption, 10/09/2026. API oficial; DBUs por nó na página de preços Databricks.}\endlastfoot
+Cópia ADF & DIU-h & 0,25 \\
+Orquestração ADF & 1.000 execuções & 1,00 \\
+Controle ADF & Hora de atividade & 0,005 \\
+Atividade externa ADF & Hora & 0,00025 \\
+MDF General Purpose & vCore-h & 0,27325 \\
+Databricks Premium Jobs & DBU-h & 0,30 \\
+Databricks Premium Serverless SQL & DBU-h & 0,70 \\
+VM DS13 v2 Linux & Nó-h & 0,741 \\
+Disco P10 LRS & Mês & 19,71 \\
+Disco P20 LRS & Mês & 73,22 \\
+\end{longtable}}
+
+O orçamento de controle considera vinte unidades faturáveis de orquestração por lote,
+incluindo gatilho, cópias e atividades de controle, dez atividades internas com um minuto
+faturado cada, 3.000 registros de monitoramento e 1.000 operações de entidades por mês.
+É uma simplificação transparente do pipeline, não uma contagem observada.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.72\textwidth}p{0.2\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{Valor} \\ \midrule
+\endfirsthead
+\textbf{Componente} & \textbf{Valor} \\ \midrule
+\endhead
+\bottomrule
+\caption{Despesas comuns adicionais ao cenário B (USD/mês). Tarifas oficiais e hipóteses de consumo do texto.}\endlastfoot
+Cópia de ingestão (64 DIU) & 720,00 \\
+Orquestração (20 unidades/lote) & 0,60 \\
+Controle (10 atividades de 1 min) & 0,03 \\
+Monitoramento (3000 registros) & 0,01 \\
+Operações ADF (1000 entidades) & 0,01 \\
+Armazenamento bruto e intermediário & 679,09 \\
+Operações adicionais do lake & 371,05 \\
+Subtotal comum & 1.770,79 \\
+\end{longtable}}
+
+A primeira parcela é $4\times16\times1,5\times30\times0,25=720$ dólares. O
+adicional Hot é calculado sobre a conta já existente: $C_H(0,05V+B+I)-C_H(0,05V)$,
+com bruto retido $B$ e intermediário $I$. Assim, as faixas iniciais não são cobradas
+duas vezes. A escrita final já está no cenário B; acrescentam-se somente operações
+brutas, intermediárias e leituras de tratamento. O arquivamento entre contas também
+já está no B e não reaparece como nova despesa nesta tabela.
+
+\subsection{Transformação e parcelas auxiliares}
+Para MDF, a parcela conhecida é:
+\[
+C_{MDF}=80\times6\times30\times0,27325=\text{US\$ }3.934,80.
+\]
+O preço oficial avisa que Data Flows também pode cobrar discos e Blob internos de
+execução e debug. A quantidade desses recursos por job não foi encontrada nas fontes
+consultadas. Representa-se esse adicional por $D_{MDF}$; ele não é considerado zero
+\cite{rev_adf_pricing}.
+
+No Databricks, as máquinas e as DBUs são cobradas separadamente:
+\[
+C_{VM}=9\times6\times30\times0,741=\text{US\$ }1.200,42,
+\]
+\[
+C_{DBU}=9\times2\times6\times30\times0,30=\text{US\$ }972,00.
+\]
+Uma DBU é uma unidade de consumo da plataforma; não corresponde a uma quantidade
+fixa de bytes processados. A tarifa de US\$ 0,30 é de Premium Jobs, e não de um
+cluster interativo ou de outro provedor\cite{rev_db_pricing}.
+
+Para tornar visível o orçamento de discos, inclui-se uma \textbf{provisão hipotética}
+de nove P10 de 128 GiB e oito P20 de 512 GiB. Ela não é afirmação sobre os discos
+padrão do Databricks. Com preços mensais de US\$ 19,71 e US\$ 73,22 e convenção de
+730 horas por mês:
+\[
+C_{discos}=\frac{9(19,71)+8(73,22)}{730}\times180
+=\text{US\$ }188,17.
+\]
+O modelo pressupõe remoção dos discos ao encerrar a computação; discos persistentes
+ou expansão automática aumentam a conta. A diferença entre o inventário real e a
+provisão, junto ao armazenamento interno do workspace não medido, é $D_{DB}$.
+Esse ajuste pode ser positivo ou negativo. Não há equivalência automática entre os
+auxiliares dos dois motores\cite{rev_db_config}.
+
+A atividade externa ADF que acompanha Databricks acrescenta
+$6\times30\times0,00025=\text{US\$ }0,045$, arredondado somente na apresentação.
+Os valores mostram por que orquestrar uma transformação não significa cobrar seus
+recursos de processamento dentro da tarifa de orquestração.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.46\textwidth}p{0.23\textwidth}p{0.23\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{ADF + MDF} & \textbf{ADF + Databricks} \\ \midrule
+\endfirsthead
+\textbf{Componente} & \textbf{ADF + MDF} & \textbf{ADF + Databricks} \\ \midrule
+\endhead
+\bottomrule
+\caption{Comparação mensal parametrizada. Valores em USD; parcelas auxiliares permanecem explícitas.}\endlastfoot
+Armazenamento, operações, recuperação, cópia e saída & 22.747,05 & 22.747,05 \\
+Camada SQL & Synapse: 3.500,00 & Databricks SQL: 3.024,00 \\
+Adicionais comuns & 1.770,79 & 1.770,79 \\
+Transformação: vCores ou VMs + DBUs & 3.934,80 & 2.172,42 \\
+Provisão de discos & Em $D_{MDF}$ & 188,17 \\
+Atividade externa & --- & 0,04 \\
+Subtotal numérico & 31.952,64 & 29.902,48 \\
+Ajuste auxiliar & $+D_{MDF}$ & $+D_{DB}$ \\
+\end{longtable}}
+
+Os totais completos teriam ainda as exclusões organizacionais e de rede descritas no
+método. Para as hipóteses centrais, a diferença entre subtotais é US\$ 2.050,16.
+Databricks mantém a vantagem financeira somente se seus adicionais e sua duração não
+consumirem essa diferença. A conclusão é condicional; ela não demonstra que Databricks
+seja universalmente mais barato ou mais rápido.
+
+\subsection{Sensibilidade e desempenho necessário}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.5\textwidth}p{0.21\textwidth}p{0.21\textwidth}@{}}
+\toprule
+\textbf{Hipótese} & \textbf{ADF + MDF} & \textbf{ADF + DB} \\ \midrule
+\endfirsthead
+\textbf{Hipótese} & \textbf{ADF + MDF} & \textbf{ADF + DB} \\ \midrule
+\endhead
+\bottomrule
+\caption{Sensibilidade dos subtotais mensais (USD), antes dos ajustes auxiliares. Alterações isoladas e condicionais.}\endlastfoot
+Central (6 h) & 31.952,64 & 29.902,48 \\
+Transformação em 3 h & 29.985,24 & 28.722,16 \\
+Transformação em 12 h (fora da janela) & 35.887,44 & 32.263,12 \\
+Pico 3x sustentado, tempo linear & 43.034,63 & 37.983,01 \\
+Bruto 1x, mesma vazão & 29.274,41 & 28.003,53 \\
+Bruto 3x, mesma vazão & 34.641,81 & 31.838,84 \\
+Retenção bruta 30 dias & 34.035,19 & 31.985,02 \\
+Um lote reexecutado & 32.120,19 & 30.017,56 \\
+\end{longtable}}
+
+O pico de 3 vezes é um estresse sustentado durante o mês, mantendo o acervo histórico
+fixo para isolar o fluxo. Supõe-se duração linear: 4,5 h de cópia e 17,5 h de
+transformação, incluindo inicialização. Essa execução viola a janela de oito horas.
+Para atendê-la seria necessário medir a capacidade adicional, repartir lotes ou alterar
+o prazo; triplicar máquinas não garante redução linear de tempo.
+
+Nos fatores bruto/tratado 1 e 3, conserva-se a vazão útil e ajustam-se os tempos. A
+retenção bruta de trinta dias altera a ocupação, mantendo o processamento. A reexecução
+acrescenta um lote inteiro, sem supor que cada falha sempre obrigue a repetir tudo.
+Em produção, as métricas essenciais são duração por etapa, bytes lidos e escritos,
+distribuição das partições e custo por lote. O teste de aceitação deve usar dados
+representativos de duplicatas, atrasos, junções e concentração de chaves.
+
+\subsection{Carga inicial: custo e prazo separados}
+A formação de 3,5 PB tratados a partir da hipótese bruto/tratado 2 exige ler 7 PB
+brutos. Dividir esse histórico em lotes do mesmo tamanho diário produz 1.800 lotes
+equivalentes. Aplicar a mesma configuração é uma extrapolação de trabalho acumulado,
+não um plano de migração otimizado.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.46\textwidth}p{0.23\textwidth}p{0.23\textwidth}@{}}
+\toprule
+\textbf{Componente} & \textbf{ADF + MDF} & \textbf{ADF + DB} \\ \midrule
+\endfirsthead
+\textbf{Componente} & \textbf{ADF + MDF} & \textbf{ADF + DB} \\ \midrule
+\endhead
+\bottomrule
+\caption{Carga inicial: parcelas modeladas em USD, sem armazenamento acumulado durante a migração. Mesmas tarifas e hipóteses de execução.}\endlastfoot
+Cópia de 7 PB brutos & 43.200,00 & 43.200,00 \\
+Operações do lake & 29.128,04 & 29.128,04 \\
+Orquestração e controle & 37,50 & 37,50 \\
+Transformação & 236.088,00 & 130.345,20 \\
+Provisão de discos & Em $D_{MDF}$ & 11.290,44 \\
+Atividade externa & --- & 2,70 \\
+Parcial inicial & 308.453,54 & 214.003,88 \\
+\end{longtable}}
+
+As 2.700 horas de cópia e 10.800 horas de transformação são horas de execução da
+configuração, acumuladas por lote. Com execução sequencial, somam 13.500 h antes de
+outras etapas; uma migração em prazo menor exigiria paralelismo, quotas, vazão das
+fontes e coordenação. Não se afirma que a carga inicial caberia na janela diária.
+
+Os parciais incluem cópia, transformações, operações modeladas e controle. Ficam fora
+o armazenamento acumulado durante a migração, extração nas fontes, implantação,
+monitoramento adicional e ajustes auxiliares. O armazenamento inicial deve ser
+calculado pela soma, para cada camada, de volume médio ocupado vezes duração em meses
+vezes tarifa, respeitando faixas. Não há uma duração de migração definida que permita
+fechar essa parcela. O histórico pode ser publicado diretamente na camada final por
+idade, evitando mover novamente todo o acervo depois de carregá-lo.
+
+\section{Discussão e conclusão}\label{sec:conclusao}
+A Azure oferece separação entre armazenamento e processamento, contratação sob demanda
+e serviços gerenciados que reduzem parte do trabalho de infraestrutura. No caso
+estudado, a vantagem do ciclo de vida vem de reduzir a capacidade mantida em Hot,
+aceitando custos de acesso e uma restrição de recuperação para dados antigos.
+
+O cenário B de armazenamento e consultas via Databricks SQL tem subtotal de
+US\$ 25.771,05 por mês.
+O fluxo diário acrescenta coleta e preparo, chegando aos subtotais condicionais de
+US\$ 31.952,64 com Mapping Data Flows e Synapse e US\$ 29.902,48 com Databricks Jobs
+e Databricks SQL, antes dos
+ajustes auxiliares e exclusões. Esses números respondem a perguntas diferentes: os
+3,5 PB são estoque; 58,3 TB/mês são entrada tratada; 350 TB/mês são varredura analítica.
+
+A escolha de arquitetura envolve contrapartidas. Serviços gerenciados facilitam
+provisionamento e operação, mas cobram consumo recorrente. Arquivar reduz capacidade
+faturada e dificulta acesso imediato. Distribuir réplicas aumenta proteção e preço.
+Código distribuído oferece flexibilidade, mas demanda testes e conhecimento de
+particionamento, memória e falhas. A qualidade dos dados continua dependendo de regras
+definidas pela organização.
+
+Para o fluxo proposto, a avaliação final recomenda ADF para ingestão e dependências
+externas, Lakeflow Jobs para a orquestração interna Bronze--Silver--Gold e Databricks
+SQL para servir a camada Gold ao Power BI. Essa composição reduz duplicidade operacional
+e mantém transformação, governança e serving no lakehouse. Mapping Data Flows com
+Synapse permanece uma alternativa válida para equipes que privilegiam desenho visual
+ou consumo estritamente por TB. A decisão definitiva exige medir os dois caminhos
+sobre o mesmo conjunto e incluir os auxiliares. As páginas atuais também apontam
+Microsoft Fabric para projetos novos;
+ele é registrado como alternativa de evolução, sem ampliar a precificação desta comparação
+\cite{rev_serverless,rev_adf_performance}.
+
+Como contraponto, o hardware anteriormente cotado a US\$ 52.954,20 por servidor exige
+pelo menos dez nós para distribuir fragmentos 8+2 em nós distintos. Isso resulta em
+US\$ 529.542,00 de aquisição. A razão para o subtotal B é 20,55 meses, mas não é
+um ponto de equilíbrio econômico: faltam operação, energia, rede, recuperação e
+equivalência de desempenho. Um único sítio tampouco equivale ao ZRS. A comparação
+serve para discutir investimento e despesa recorrente, sem provar superioridade local
+\cite{supermicro_asg2015s}.
+
+O estudo mostra que uma estimativa útil precisa ligar requisitos, arquitetura e
+medidores. Antes de implantação, os próximos passos seriam validar fontes e qualidade,
+executar lotes representativos, medir os recursos auxiliares e confirmar a retenção
+histórica. O tamanho do acervo orienta o planejamento, mas não substitui essas decisões.
+
+\section{Post-Mortem}
+\subsection{Divisão de responsabilidades e decisões do grupo}
+O trabalho foi organizado em cinco frentes complementares: definição metodológica,
+consolidação editorial e financeira, comparação entre provedores, arquitetura do fluxo
+e auditoria numérica. A divisão abaixo conecta cada frente às seções e aos entregáveis
+correspondentes. A revisão integrada manteve o mesmo recorte, as mesmas unidades e as
+mesmas hipóteses nas partes conceitual, arquitetural e financeira.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.23\textwidth}p{0.30\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\textbf{Integrante} & \textbf{Frente de trabalho} & \textbf{Etapas e entregáveis} \\ \midrule
+\endfirsthead
+\textbf{Integrante} & \textbf{Frente de trabalho} & \textbf{Etapas e entregáveis} \\ \midrule
+\endhead
+\bottomrule
+\caption{Distribuição de responsabilidades na elaboração da versão final.}\endlastfoot
+Daniel Rebouças de Sousa Barros & Metodologia e fundamentos Azure & Definição do recorte; revisão dos modelos de serviço, tipos de nuvem, redundância, camadas de acesso e fontes oficiais das Seções 1 a 3. \\
+Hugo Leandro Antunes & Coordenação editorial e consolidação de custos & Requisitos do caso, comparação ADF/Databricks, revisão das premissas, reconciliação dos totais e conferência da versão final. \\
+Jeson Wen Chen & Comparação entre provedores e bibliografia & Exemplos Azure/AWS nas Seções 2.2 a 2.5; checagem de terminologia; padronização e conferência das referências. \\
+João Batista Brasil Junior & Arquitetura do fluxo e qualidade de dados & Etapas Bronze/Silver/Gold, responsabilidades ADF/Databricks, critérios de validação, tratamento de falhas e diagrama Mermaid da Seção 4.2. \\
+Pedro Cintra Silveira & Auditoria numérica e comunicação dos resultados & Verificação independente das Seções 5 e 6, fórmulas, unidades, operações, sensibilidade, carga inicial e correspondência entre relatório e apresentação. \\
+\end{longtable}}
+
+As escolhas foram feitas para comparar resultados equivalentes e manter o estudo
+compreensível. Preços não encontrados não foram inventados, e a quantidade de recursos
+sem medição foi representada como hipótese ou parcela em aberto.
+
+\subsection{Prompts e resultados do processo de trabalho}
+Os prompts abaixo foram consolidados retrospectivamente a partir das frentes de trabalho
+e dos artefatos produzidos. Eles registram de forma sintética o objetivo de cada etapa e
+o resultado incorporado ao relatório, sem pretender reproduzir palavra por palavra cada
+interação ocorrida durante a elaboração.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.21\textwidth}p{0.47\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Responsável} & \textbf{Prompt consolidado} & \textbf{Resultado associado} \\ \midrule
+\endfirsthead
+\textbf{Responsável} & \textbf{Prompt consolidado} & \textbf{Resultado associado} \\ \midrule
+\endhead
+\bottomrule
+\caption{Prompts consolidados e sua relação com as entregas do trabalho.}\endlastfoot
+Daniel & Explique os modelos de serviço, implantação e redundância em nuvem, relacionando cada conceito aos serviços Azure usados no estudo e indicando as responsabilidades que permanecem com o cliente. & Fundamentos, catálogo e critérios das Seções 2 e 3. \\
+Hugo & Reestruture o relatório para um trabalho de graduação e produza uma memória de cálculo completa do acervo de 3,5 PB, separando armazenamento, operações, recuperação, SQL, rede e processamento ADF/Databricks. & Organização do texto e consolidação das Seções 5 e 6. \\
+Jeson & Compare Azure e AWS com exemplos equivalentes de IaaS, PaaS, DBaaS e armazenamento de blocos, arquivos e objetos; use documentação oficial e evite afirmar equivalência funcional perfeita. & Exemplos comparativos e referências das Seções 2.2 a 2.5. \\
+João & Modele o caminho diário dos dados desde as fontes até o BI, incluindo ingestão incremental, Bronze, Lakeflow Jobs, Silver, rejeições, Gold, Databricks SQL e a alternativa Synapse; represente o resultado em Mermaid. & Arquitetura, tratamento de falhas e Figura~\ref{fig:fluxo-diario}. \\
+Pedro & Audite todas as contas do cenário, confira conversões entre PB, TB e GiB, abra as linhas agregadas, teste sensibilidades e identifique custos não medidos antes de comparar com infraestrutura própria. & Conferência numérica, sensibilidade e limites da conclusão. \\
+\end{longtable}}
+
+Em conjunto, essas frentes definiram lotes diários, janela operacional de oito horas,
+acervo tratado com áreas auxiliares, política de retenção, alternativas de processamento
+e critérios de conferência. A integração das entregas foi feita pela comparação entre
+texto, fórmulas, fontes oficiais, modelo executável e documentos finais.
+
+\subsection{Erros e correções}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.44\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{Erro anterior} & \textbf{Correção e verificação} \\ \midrule
+\endfirsthead
+\textbf{Erro anterior} & \textbf{Correção e verificação} \\ \midrule
+\endhead
+\bottomrule
+\caption{Correções incorporadas ao processo de revisão em 11/09/2026.}\endlastfoot
+Cópia para Archive tratada como simples mudança de camada. & Separar recuperação Cold, requisições e execução entre contas; confrontar API e documentação Copy Blob. \\
+Nove nós para código 8+2 entre nós. & Exigir dez domínios de falha e recalcular aquisição. \\
+Valores divergentes para SQL e tráfego interzona. & Fixar 700 TB processados e remover tarifa interzona incompatível com a documentação atual. \\
+Prazos e preços extrapolados sem ressalva suficiente. & Reidratação apresentada condicionalmente; saída acima de 500 TB sem cotação fechada. \\
+Operações contadas somente por arquivo. & Explicitar unidades de requisição e necessidade de aferição do conector. \\
+Registro do processo distribuído entre diferentes artefatos. & Consolidar prompts, responsabilidades e resultados no Post-Mortem. \\
+Synapse tratado como saída obrigatória e ADF como orquestrador de todas as tarefas internas. & Tornar Databricks SQL o serving principal; separar a orquestração externa do ADF da interna no Lakeflow Jobs. \\
+\end{longtable}}
+
+A verificação distingue consistência aritmética e validade do modelo. Um script pode
+reproduzir uma conta errada se a arquitetura estiver incompleta. A omissão da cópia
+entre contas foi um exemplo: todas as somas anteriores fechavam, mas faltava uma
+operação necessária. Também se evita apresentar um preço unitário verificado como
+evidência de que o serviço processará determinado volume em seis horas.
+
+\subsection{Limitações e lições}
+Claude Code participou das versões anteriores e Codex apoiou a revisão final. A
+documentação oficial, os cálculos reproduzíveis e a inspeção dos artefatos foram usados
+para conferir as respostas geradas. Permanecem como trabalho futuro o benchmark da carga
+e a medição dos recursos auxiliares, porque dependem de uma implantação representativa.
+A principal lição foi separar fatos documentados, hipóteses de consumo e resultados
+derivados, mantendo rastreabilidade entre premissas, fórmulas, resultados e fontes.
+
+\appendix
+\section{Memória de cálculo e verificação}
+Esta memória reúne as entradas, fórmulas e critérios necessários para reproduzir os
+resultados apresentados. As tarifas têm região, unidade, data de consulta e fonte
+oficial declaradas nas tabelas e referências; as quantidades hipotéticas aparecem
+separadas dos preços. A conferência consiste em substituir cada premissa nas equações
+abaixo e reconciliar as parcelas com os subtotais das Seções 5 e 6.
+
+\subsection{Equações de volume, operações e total}
+Se $V$ é o acervo em GiB, a entrada mensal é $I=V/60$ e a diária, $i=I/30$.
+Com fator bruto/tratado $r$ e retenção bruta $q$ dias, a ocupação auxiliar é
+$E=rqi+i$. O adicional de capacidade Hot é $C_H(0,05V+E)-C_H(0,05V)$.
+
+Para volume $x$ em GiB, tamanho médio $o=0,25$ GiB e unidade $b=4/1024$ GiB,
+o modelo de operações é $N_L=x/b$ e $N_E=x/b+x/o$. Aplicam-se as tarifas
+de leitura ou escrita por dez mil operações. As operações adicionais mensais do fluxo
+correspondem a escrita de bruto e intermediário e leitura de bruto, intermediário e
+partições tratadas de reconciliação. A saída final já aparece no cenário B.
+
+O subtotal comum é a soma de capacidade auxiliar, operações, cópia de ingestão,
+controle e monitoramento. O total parametrizado é:
+\[
+C_A=C_B+C_{comum}+80h_A n p_{\mathrm{vCore}}+D_{MDF},
+\]
+\[
+C_D=C_B+C_{comum}+9h_D n(p_{\mathrm{VM}}+2p_{DBU})+C_{discos}+C_{ADF,ext}+D_{DB}.
+\]
+Aqui $n=30$, $h_A=h_D=6$ no caso central. As horas são arredondadas ao minuto
+para ADF; discos usam arredondamento conservador à hora no envelope. Na alternativa
+Databricks, $C_B$ inclui $24\times6\times30\times0,70$ de Databricks SQL; na MDF,
+inclui $700\times5$ de Synapse serverless. Valores monetários
+são arredondados para centavos apenas ao exibir. A diferença entre parcelas arredondadas
+e total calculado pode ser de um centavo.
+
+\subsection{Ensaios necessários antes da contratação}
+Executar o mesmo lote em ambos os motores, incluindo dados atrasados, chaves
+concentradas, duplicatas e exclusões. Conferir igualdade de resultados, avanço correto
+do marcador e ausência de publicação parcial após falha. Medir separadamente cópia,
+inicialização, transformação e publicação. Observar DBUs, vCore-horas, discos, operações
+e bytes. Repetir com pico de três vezes e testar retomada sem duplicação. Só então
+substituir as hipóteses de duração e auxiliares por valores observados.
+
+\section{Glossário de consulta rápida}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.27\textwidth}p{0.67\textwidth}@{}}
+\toprule
+\textbf{Termo} & \textbf{Significado} \\ \midrule
+\endfirsthead
+\textbf{Termo} & \textbf{Significado} \\ \midrule
+\endhead
+\bottomrule
+\caption{Termos usados no estudo.}\endlastfoot
+Acervo & Volume acumulado e retido ao longo do tempo. \\
+Ingestão & Entrada dos dados das fontes no ambiente analítico. \\
+Pipeline & Sequência coordenada de atividades. \\
+Orquestração & Controle de execução, dependências e falhas. \\
+Worker / driver & Processador das partições / coordenador do trabalho distribuído. \\
+Partição & Divisão lógica ou física que permite organizar e processar parte dos dados. \\
+Shuffle & Redistribuição de dados entre workers, comum em junções e agregações. \\
+DIU & Unidade de capacidade do runtime de cópia ADF. \\
+DBU & Unidade de consumo da plataforma Databricks. \\
+vCore / vCPU & Unidade de processamento virtual; não comprova desempenho igual entre produtos. \\
+Egress & Transferência de dados para fora do limite de rede considerado. \\
+Reidratação & Recuperação do conteúdo Archive para camada online. \\
+Watermark & Marcador do último intervalo confirmado de ingestão. \\
+Idempotência & Possibilidade de repetir uma operação sem duplicar seu efeito. \\
+CapEx / OpEx & Investimento em ativos / despesa operacional recorrente. \\
+\end{longtable}}
+
+\bibliographystyle{unsrt}
+\begingroup\small\sloppy\bibliography{ref}\endgroup
+\end{document}

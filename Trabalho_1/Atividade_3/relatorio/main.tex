@@ -1,0 +1,828 @@
+% !TeX program = xelatex
+% !BIB program = bibtex
+% Verificação automática do LaTeX Workshop realizada em 10/09/2026.
+% Trabalho 3 de Construção de Bancos de Dados
+% Compilar: xelatex main.tex; bibtex main; xelatex main.tex; xelatex main.tex
+\documentclass[titlepage]{article}
+
+% Padrão visual extraído do relatório da Atividade 1.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage[letterpaper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,allcolors=black]{hyperref}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{microtype}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+  backgroundcolor=\color{backcolour}, commentstyle=\color{codegreen},
+  keywordstyle=\color{magenta}, numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple}, basicstyle=\ttfamily\footnotesize,
+  breaklines=true, captionpos=b, keepspaces=true, numbers=left,
+  numbersep=5pt, showspaces=false, showstringspaces=false, tabsize=2
+}
+\lstset{style=mystyle}
+\setcounter{tocdepth}{2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.18}
+
+\title{
+  \vspace{-1cm}
+  {\large Universidade Federal do Rio de Janeiro}\\
+  {\large Instituto de Matemática --- Departamento de Ciência da Computação}\\
+  {\large Construção de Bancos de Dados}\\[1.5cm]
+  \textbf{Arquiteturas de Armazenamento para Sistemas de Bancos de Dados:}\\[0.4cm]
+  \textbf{NAS, SAN, Automated Storage Tiering e Armazenamento de Objetos}
+}
+\author{
+  Daniel Rebouças de Sousa Barros --- DRE 123273542\\
+  Hugo Leandro Antunes --- DRE 123143543\\
+  Jeson Wen Chen --- DRE 123051893\\
+  João Batista Brasil Junior --- DRE 121091172\\
+  Pedro Cintra Silveira --- DRE 123419342\\[1.5cm]
+  {\normalsize Prof. Milton Ramirez}
+}
+\date{Setembro de 2026}
+
+\begin{document}
+\maketitle
+{\color{black}{\tableofcontents}}
+\newpage
+
+\section*{Lista de siglas e termos técnicos}
+\addcontentsline{toc}{section}{Lista de siglas e termos técnicos}
+
+Consulta rápida para os conceitos usados ao longo do texto. As definições
+completas e suas consequências para SBD aparecem nas seções indicadas.
+
+\bigskip
+\begin{footnotesize}
+\noindent
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+\textbf{Sigla/termo} & \textbf{Significado neste trabalho}\\
+\midrule
+AFP & Apple Filing Protocol, protocolo legado de compartilhamento de arquivos.\\
+AST & Automated Storage Tiering, movimentação automática de dados entre camadas.\\
+CHAP & Challenge-Handshake Authentication Protocol, autenticação comum em iSCSI.\\
+FC / FC-SW & Fibre Channel / Fibre Channel Switched Fabric.\\
+FCIP & Fibre Channel over TCP/IP, encapsulamento para interligar ilhas FC.\\
+FCoE & Fibre Channel over Ethernet, transporte FC sem TCP.\\
+iFCP & Internet Fibre Channel Protocol, transporte FC-4 por gateways IP.\\
+iSCSI & Internet Small Computer Systems Interface, SCSI sobre TCP.\\
+IOPS & Operações de entrada/saída por segundo.\\
+LUN & Logical Unit Number, unidade lógica apresentada ao host.\\
+NAS & Network Attached Storage, serviço de armazenamento em nível de arquivo.\\
+NFS & Network File System.\\
+RPO / RTO & Objetivos de ponto e de tempo de recuperação.\\
+SAN & Storage Area Network, rede de armazenamento normalmente em nível de bloco.\\
+SBD / SGBD & Sistema de banco de dados / sistema gerenciador de banco de dados.\\
+SMB / CIFS & Server Message Block; CIFS designa historicamente SMB1.\\
+WAL & Write-Ahead Log, registro antecipado usado na recuperação.\\
+WWN & World Wide Name, identificador de portas e nós Fibre Channel.\\
+\bottomrule
+\end{tabularx}
+\end{footnotesize}
+\newpage
+
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+
+Este trabalho compara Network Attached Storage (NAS) e Storage Area Network
+(SAN) sob a perspectiva do núcleo de um sistema de bancos de dados. O eixo da
+análise é a abstração entregue ao host: arquivo, bloco ou objeto. São explicados
+SMB/CIFS, NFS e AFP no contexto de NAS; iSCSI, Fibre Channel com malha comutada
+(FC-SW), FCIP, iFCP e FCoE no contexto de SAN; além de Automated Storage
+Tiering (AST) e armazenamento de objetos. A comparação considera durabilidade,
+latência de cauda, vazão, disponibilidade, segurança, administração, custo e
+recuperação. Casos oficiais de SQL Server sobre SMB, PostgreSQL sobre NFS e
+backup do SQL Server para endpoints S3 demonstram que a decisão não pode ser
+reduzida a ``NAS é lento'' ou ``SAN é sempre melhor''. A recomendação final
+prioriza bloco redundante para dados online transacionais muito sensíveis à
+latência, arquivo remoto quando o SGBD e a infraestrutura documentam a
+semântica necessária, e objetos ou fita para backup, retenção e arquivo. Em
+todos os casos, o resultado depende de arquitetura, carga e testes de falha e
+restauração, não apenas do nome comercial da tecnologia.
+
+\textbf{Palavras-chave:} NAS; SAN; SMB; NFS; iSCSI; Fibre Channel; AST;
+armazenamento de objetos; banco de dados.
+
+\section{Introdução}
+
+O mecanismo de um SBD converte transações em leituras e escritas de páginas,
+arquivos de dados, índices, áreas temporárias e registros de log. Entre uma
+solicitação de sincronização e a mídia não volátil existem sistema de arquivos,
+driver, pilha de rede, switches, controladoras, caches e mecanismos de
+redundância. Cada camada pode alterar latência, ordem, concorrência e reação a
+falhas. Por isso, a interface vista pelo SGBD é tão relevante quanto a mídia.
+
+O objetivo geral é explicar NAS e SAN e produzir uma recomendação para
+armazenamento secundário, que mantém os dados acessíveis ao processamento, e
+terciário, usado sobretudo em backup, retenção e arquivo. Os objetivos
+específicos são: (i) distinguir arquivo, bloco e objeto; (ii) descrever todos os
+protocolos exigidos; (iii) avaliar AST; (iv) relacionar as tecnologias ao
+funcionamento do database engine; e (v) comparar cenários reais.
+
+A pergunta central é: \textit{em quais condições um SBD deve consumir
+armazenamento por arquivo, bloco ou objeto?} A hipótese defendida é que não há
+um vencedor universal. A escolha deve preservar o contrato de durabilidade do
+SGBD, atender RPO/RTO e manter desempenho aceitável também sob falha.
+
+\section{Método, critérios e limitações}
+
+A pesquisa priorizou o capítulo 16 de Elmasri e Navathe, definições da SNIA,
+RFCs do IETF e documentação oficial de SGBDs e fabricantes. As afirmações foram
+comparadas por uma matriz comum:
+abstração, topologia, protocolo, persistência, latência, vazão, disponibilidade,
+segurança, escalabilidade, administração, custo e adequação a dados, logs,
+backup e arquivo. As fontes estão integradas à bibliografia deste PDF,
+identificadas como F01 a F20, e também catalogadas em
+\texttt{pesquisa/fontes.md} para manutenção.
+
+Não foi executado benchmark próprio. Um valor isolado de IOPS, banda ou
+latência seria enganoso sem informar tamanho e distribuição dos blocos,
+proporção leitura/escrita, profundidade de fila, concorrência, cache, mídia,
+distância e estado de falha. Assim, o texto compara mecanismos e condições,
+evitando prometer números universais. A edição disponível de Elmasri e Navathe
+foi consultada nas páginas 542 e 588--592; livros não disponíveis não receberam
+páginas ou dados inventados \cite{F20}.
+
+\subsection{Rastreabilidade das fontes}
+
+A Tabela~\ref{tab:rastreabilidade-fontes} mostra como os identificadores usados
+no texto e nos slides se ligam às evidências. Cada entrada F01--F20 aparece com
+o mesmo identificador na lista de referências ao final deste PDF.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mapa entre fontes e partes do estudo}
+\label{tab:rastreabilidade-fontes}
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.29\textwidth}Y@{}}
+\toprule
+\textbf{IDs} & \textbf{Tipo de fonte} & \textbf{Uso no relatório e nos slides}\\
+\midrule
+F01--F03 & definições SNIA & NAS, SAN e armazenamento baseado em objetos \cite{F01,F02,F03}\\
+F04--F06 & Microsoft, RFC e Apple & SMB/CIFS, NFSv4.1 e situação atual do AFP \cite{F04,F05,F06}\\
+F07--F10 & RFCs e documentação Cisco & iSCSI, FCIP, iFCP e FCoE \cite{F07,F08,F09,F10}\\
+F11--F12 & SNIA e IBM & definição, funcionamento e exemplo de AST \cite{F11,F12}\\
+F13--F16 & documentação de SGBDs & PostgreSQL/NFS e WAL; SQL Server/SMB e S3 \cite{F13,F14,F15,F16}\\
+F17--F18 & CISA e IBM & ransomware, cópia offline, retenção e fita \cite{F17,F18}\\
+F19 & vídeo técnico da SNIA & apoio audiovisual sobre arquivo, bloco e objeto \cite{F19}\\
+F20 & livro de Elmasri e Navathe & fundamentos, arquiteturas modernas e exemplos reais \cite{F20}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Fundamentos de armazenamento para SBD}
+
+\subsection{Caminho de entrada e saída e durabilidade}
+
+Em uma transação típica, o SGBD altera páginas em memória e grava o log antes
+de confirmar o commit. O protocolo de write-ahead logging permite refazer ou
+desfazer operações depois de uma interrupção, desde que o armazenamento cumpra
+a confirmação de escrita. Um cache volátil que responda antes de proteger os
+dados pode quebrar esse contrato mesmo quando a rede parece rápida.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.92\textwidth}\centering
+Aplicação $\rightarrow$ transação $\rightarrow$ buffer manager
+$\rightarrow$ arquivo ou volume $\rightarrow$ protocolo/rede
+$\rightarrow$ controladora/cache protegido $\rightarrow$ mídia\\[0.2cm]
+\textbf{Commit seguro:} o reconhecimento deve corresponder ao ponto de
+durabilidade exigido pelo SGBD.
+\end{minipage}}
+\caption{Caminho lógico de uma escrita do SBD até a mídia. Fonte: elaboração do grupo.}
+\label{fig:caminho}
+\end{figure}
+
+Para OLTP, a latência de cauda de pequenas escritas síncronas pode limitar
+commits. Para varreduras, backups e cargas analíticas, a vazão sequencial tende
+a pesar mais. IOPS sem distribuição de latências não mostra pausas perceptíveis
+e vazão máxima não prova durabilidade.
+
+\subsection{Arquivo, bloco e objeto}
+
+No acesso em bloco, o host recebe uma LUN e mantém o sistema de arquivos ou o
+gerenciador de volumes. No acesso por arquivo, o servidor remoto mantém o
+namespace e o cliente solicita abrir, ler, escrever, renomear e bloquear. A
+SNIA define NAS como armazenamento conectado à rede que oferece serviços de
+arquivo por protocolos como NFS e SMB \cite{F01}. No modelo de objeto, cada
+item possui identificador, conteúdo e metadados e é manipulado por API; uma
+alteração normalmente substitui o objeto inteiro \cite{F03}.
+
+\begin{table}[H]
+\centering
+\caption{Abstrações de armazenamento e responsabilidades}
+\begin{tabularx}{\textwidth}{@{}p{0.15\textwidth}YYY@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Arquivo/NAS} & \textbf{Bloco/SAN} & \textbf{Objeto}\\
+\midrule
+Identificação & caminho e nome & endereço lógico de bloco & chave/identificador\\
+Filesystem & mantido no servidor NAS & mantido pelo host & não exposto como filesystem comum\\
+Operação & abrir, ler, escrever, bloquear & ler/escrever blocos & PUT, GET, DELETE e metadados\\
+Partilha & natural, mediada pelo protocolo & exige coordenação/cluster filesystem & natural por API e políticas\\
+Uso típico no SBD & dados suportados, backup, compartilhamento & dados, índices e logs online & backup, arquivo, data lake\\
+Risco conceitual & semântica remota/cache & acesso concorrente indevido à LUN & tratar API como POSIX ou bloco\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Armazenamento secundário e terciário}
+
+Secundário não significa simplesmente ``mais rápido'': é a camada online da
+qual o engine lê e escreve durante a operação. Terciário abriga cópias,
+histórico ou dados frios e pode aceitar recuperação mais lenta em troca de
+capacidade, isolamento ou custo. Um snapshot no mesmo equipamento melhora RTO
+operacional, mas não constitui sozinho backup independente. A hierarquia entre
+armazenamento online e offline também é discutida no capítulo 16 de Elmasri e
+Navathe \cite[p.~542]{F20}.
+
+\section{Network Attached Storage}
+
+\subsection{Arquitetura e fluxo de uma operação}
+
+O NAS oferece capacidade persistente por um serviço de arquivos. O cliente
+monta um export NFS ou acessa um compartilhamento SMB. O servidor resolve nomes,
+permissões, locks, cache e disposição física. Em alta disponibilidade, rede,
+controladoras, nós e caminhos precisam ser redundantes; um único servidor ou
+switch mantém um ponto único de falha.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.92\textwidth}\centering
+SGBD $\rightarrow$ chamadas de arquivo $\rightarrow$ cliente SMB/NFS
+$\rightarrow$ Ethernet/IP $\rightarrow$ serviço NAS
+$\rightarrow$ filesystem do NAS $\rightarrow$ discos/flash\\[0.2cm]
+O host vê \textbf{arquivos}; o NAS controla o filesystem e a mídia.
+\end{minipage}}
+\caption{Arquitetura lógica de acesso NAS. Fonte: elaboração do grupo.}
+\label{fig:nas}
+\end{figure}
+
+Para um SGBD, devem ser confirmadas as garantias de flush, ordenação,
+renomeação atômica, locking, retomada de sessão e comportamento durante
+failover. A disponibilidade do compartilhamento não prova que as escritas já
+reconhecidas sobreviverão a uma falha elétrica.
+
+\subsection{SMB e a relação histórica com CIFS}
+
+SMB é um protocolo cliente-servidor para arquivos, diretórios, locks e outros
+recursos. A especificação MS-SMB2 cobre SMB 2 e 3 e estende conceitos do SMB
+1.0 \cite{F04}. O termo CIFS é historicamente associado ao SMB1; usá-lo como
+sinônimo de qualquer SMB apaga diferenças de segurança e capacidade. Projetos
+novos devem identificar a versão efetivamente negociada.
+
+Versões modernas acrescentaram mecanismos como conexões persistentes,
+multicanal, criptografia e melhorias de failover, cuja disponibilidade depende
+do cliente, servidor e configuração. No SBD, identidade do serviço, ACLs,
+permissões da conta do engine, DNS, sincronização de tempo e redundância são
+parte do caminho crítico. O SQL Server documenta arquivos ativos em SMB desde
+o SQL Server 2012, incluindo dados, logs, \texttt{tempdb} e backup, sob
+requisitos específicos \cite{F14}. Isso demonstra suporte condicionado, não
+uma autorização para qualquer compartilhamento doméstico.
+
+\subsection{NFS}
+
+NFS apresenta um namespace remoto a clientes Unix/Linux. NFSv4.1 utiliza
+RPC/XDR, sessões e mecanismos negociados de segurança; a especificação também
+inclui pNFS, que separa metadados e caminhos de dados em implementações
+compatíveis \cite{F05}. Como o cliente usa cache e o servidor coordena estado,
+o projeto precisa avaliar versão, opções de montagem, locking e recuperação
+após interrupção.
+
+O PostgreSQL admite seu diretório de dados em NFS, mas orienta montagem
+\texttt{hard} no cliente e persistência síncrona adequada no servidor para que
+\texttt{fsync} preserve a durabilidade \cite{F13}. Montagem \texttt{soft} pode
+devolver erro em uma interrupção transitória e criar um comportamento perigoso
+para arquivos ativos. O fato de uma instalação funcionar em operação normal
+não substitui testes de desconexão, reinício e perda de caminho.
+
+\subsection{AFP}
+
+AFP foi relevante no ecossistema Apple para compartilhamento de arquivos. A
+documentação atual da Apple orienta configurar compartilhamento SMB
+\cite{F06}. Assim, AFP é apresentado como tecnologia legada útil para entender
+ambientes antigos e migrações, não como recomendação para um novo backend de
+banco de dados. Compatibilidade histórica também não demonstra semântica de
+durabilidade apropriada a um engine moderno.
+
+\subsection{Benefícios, limitações e controles}
+
+\begin{table}[H]
+\centering
+\caption{Avaliação de NAS para cargas de banco de dados}
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}YY@{}}
+\toprule
+\textbf{Critério} & \textbf{Potencial benefício} & \textbf{Limitação ou controle necessário}\\
+\midrule
+Administração & namespace e capacidade centralizados & dependência da equipe e do cluster NAS\\
+Compartilhamento & acesso coordenado por SMB/NFS & somente com suporte explícito do SGBD\\
+Escala & expansão transparente em soluções adequadas & metadata server e rede podem limitar\\
+Desempenho & bom para fluxos sequenciais e plataformas modernas & latência de cauda e congestionamento importam\\
+Disponibilidade & failover pode ser transparente & validar sessões, locks e escritas durante failover\\
+Segurança & ACLs, autenticação e criptografia & credenciais comprometidas ampliam alcance\\
+Custo & aproveita Ethernet e competências existentes & TCO inclui switches, suporte, backup e operação\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+NAS é apropriado quando há suporte do fornecedor do SGBD, contrato de
+persistência comprovado, redundância fim a fim e capacidade medida com a carga
+real. Deve ser rejeitado quando depende de montagem insegura, caminho único,
+equipamento sem cache protegido ou comportamento de failover não testado.
+
+\section{Storage Area Network}
+
+\subsection{Arquitetura, LUNs e malha FC-SW}
+
+SAN é uma rede especializada que conecta hosts, switches e armazenamento e
+apresenta dispositivos ao host como se fossem locais \cite{F02,F20}. Na prática, o
+array cria volumes/LUNs, o fabric controla conectividade e o host mantém
+partições, volumes e filesystem. SAN não é sinônimo de Fibre Channel: FC,
+iSCSI e FCoE podem entregar bloco em diferentes redes.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.92\textwidth}\centering
+SGBD $\rightarrow$ filesystem/volume do host $\rightarrow$ initiator ou HBA
+$\rightarrow$ dois fabrics/switches $\rightarrow$ duas controladoras
+$\rightarrow$ LUN $\rightarrow$ discos/flash\\[0.2cm]
+O host vê \textbf{blocos}; multipath seleciona e recupera caminhos.
+\end{minipage}}
+\caption{Arquitetura lógica de uma SAN redundante. Fonte: elaboração do grupo.}
+\label{fig:san}
+\end{figure}
+
+Em Fibre Channel, WWNs identificam portas e nós; zoning limita quais portas se
+comunicam; LUN masking limita quais unidades um host enxerga; e multipath mantém
+caminhos redundantes. FC-SW designa a malha comutada, diferente de uma simples
+ligação ponto a ponto. Dois cabos no mesmo switch ou na mesma controladora não
+eliminam o domínio de falha.
+
+\subsection{iSCSI}
+
+iSCSI transporta comandos SCSI sobre TCP. Um initiator no host estabelece uma
+sessão com um target e acessa LUNs \cite{F07}. A solução reutiliza Ethernet e
+roteamento IP, permitindo integração com competências já existentes, mas o
+tráfego de armazenamento compete por buffers e enlaces se o desenho não
+garantir capacidade e isolamento.
+
+As decisões incluem redes/VLANs dedicadas, múltiplos caminhos, MTU consistente,
+controle de congestionamento, CHAP quando aplicável, proteção da rede e QoS. A
+autenticação não substitui confidencialidade e isolamento. Perda de pacotes não
+corrompe o TCP por si só, porém retransmissões podem elevar a latência de cauda
+e causar timeouts no engine ou no sistema operacional.
+
+\subsection{Fibre Channel e FC-SW}
+
+Fibre Channel foi projetado para transporte de armazenamento com fabric
+próprio, créditos e classes de serviço. HBAs descarregam funções do host e a
+malha permite múltiplos caminhos. Entre as vantagens estão isolamento
+operacional e ecossistema maduro; entre as limitações estão custo, especialização,
+interoperabilidade de firmware e necessidade de zoning/masking disciplinados.
+
+\subsection{FCIP}
+
+FCIP encapsula quadros Fibre Channel em TCP/IP para conectar ilhas FC por uma
+rede IP \cite{F08}. Seu caso comum é extensão ou replicação entre locais, não a
+substituição transparente de todos os componentes FC. Distância adiciona
+latência e o TCP exige dimensionamento de janela, banda e recuperação. A
+proteção do túnel e a compatibilidade dos gateways são obrigatórias.
+
+\subsection{iFCP}
+
+iFCP transporta protocolos FC-4 entre regiões por gateways e termina/traduz
+funções em vez de apenas encapsular uma malha inteira \cite{F09}. Essa diferença
+reduz o acoplamento entre fabrics, mas adiciona gateways e estado operacional.
+FCIP e iFCP, portanto, não são nomes intercambiáveis.
+
+\subsection{FCoE}
+
+FCoE encapsula quadros Fibre Channel diretamente em Ethernet, sem TCP, e busca
+convergir LAN e SAN no domínio de data center \cite{F10}. Como FC pressupõe
+transporte sem perdas, FCoE exige recursos de Data Center Bridging e uma
+configuração Ethernet compatível. Ele não é roteável como iSCSI e não deve ser
+confundido com FCIP, que usa TCP/IP.
+
+\begin{footnotesize}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.12\textwidth}p{0.17\textwidth}p{0.2\textwidth}p{0.2\textwidth}p{0.2\textwidth}@{}}
+\caption{Protocolos e variações associados a SAN}\\
+\toprule
+\textbf{Tecnologia} & \textbf{Transporte} & \textbf{Finalidade} & \textbf{Força} & \textbf{Cuidado}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tecnologia} & \textbf{Transporte} & \textbf{Finalidade} & \textbf{Força} & \textbf{Cuidado}\\
+\midrule
+\endhead
+FC-SW & fabric Fibre Channel & bloco dentro da malha & isolamento e multipath maduro & custo e especialização\\
+iSCSI & SCSI sobre TCP/IP & bloco em redes IP & reutilização de Ethernet & congestionamento, segurança e QoS\\
+FCIP & quadros FC sobre TCP/IP & interligar ilhas FC & extensão entre locais & latência e estado de túneis\\
+iFCP & FC-4 via gateways IP & interligar regiões FC & desacopla fabrics & complexidade de gateway\\
+FCoE & quadros FC sobre Ethernet & convergência no data center & reduz redes/adaptadores separados & Ethernet sem perdas e domínio limitado\\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+\subsection{Benefícios, limitações e controles}
+
+SAN dá ao host controle do filesystem, volumes, filas e alinhamento. Pode
+oferecer latência previsível, caminhos redundantes e isolamento, mas somente
+quando o desenho elimina pontos únicos e a mídia/controladora sustentam a
+carga. Uma SAN com caminho único continua frágil, e uma mídia lenta não fica
+rápida por receber a etiqueta SAN. O custo inclui switches, HBAs ou NICs,
+licenças, suporte, observabilidade e pessoal especializado.
+
+\section{Automated Storage Tiering}
+
+A SNIA define AST como o movimento automático de dados entre camadas de
+armazenamento segundo políticas \cite{F11,F20}. Um sistema pode combinar flash de
+baixa latência, discos de capacidade e, em alguns produtos, camadas remotas. O
+controlador mede acesso por volume, extensão ou sub-LUN, classifica regiões
+quentes/frias e executa promoções e rebaixamentos. O IBM Easy Tier, por exemplo,
+mede IOPS e banda e move extensões relevantes \cite{F12}.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.92\textwidth}\centering
+Telemetria $\rightarrow$ classificação de calor $\rightarrow$ política
+$\rightarrow$ plano de migração $\rightarrow$ movimentação
+$\rightarrow$ nova medição\\[0.2cm]
+Camada rápida $\leftrightarrow$ camada intermediária $\leftrightarrow$ camada de capacidade
+\end{minipage}}
+\caption{Ciclo de controle do AST. Fonte: elaboração do grupo.}
+\label{fig:ast}
+\end{figure}
+
+\subsection{Benefícios e riscos para SBD}
+
+O benefício é concentrar mídia cara nas regiões ativas sem migrar volumes
+inteiros. Entretanto, migração consome banda e IOPS, a janela de observação pode
+reagir tarde, e uma carga mensal pode parecer fria até o momento crítico.
+Páginas de dados e índices também mudam de posição lógica, de modo que o calor
+do bloco não corresponde necessariamente à importância da estrutura.
+
+Para reduzir riscos, devem-se reservar desempenho, limitar horários e taxas de
+migração, observar latência no próprio SGBD e fixar volumes de log ou workloads
+previsíveis quando necessário. AST otimiza a distribuição física; não substitui
+backup, replicação, cache do SGBD ou planejamento de capacidade.
+
+\section{Armazenamento baseado em objetos}
+
+Armazenamento de objetos mantém itens por chave, com conteúdo e metadados. APIs
+como S3 operam normalmente sobre HTTP. Diferentemente do arquivo, não há
+namespace POSIX obrigatório; diferentemente do bloco, a aplicação não atualiza
+setores arbitrários. Objetos são, em geral, lidos e substituídos como unidades
+\cite{F03}.
+
+Essa semântica favorece dumps, backups, WAL arquivado, exportações colunares,
+imagens, documentos e dados frios. Escala horizontal, políticas de ciclo de
+vida, versionamento e retenção imutável podem simplificar proteção. Por outro
+lado, o custo total pode incluir requisições, recuperação, saída de dados,
+retenção mínima e tempo para reidratação. Consistência, versionamento e
+durabilidade precisam ser verificados no serviço específico.
+
+SQL Server 2022 ou posterior pode executar \texttt{BACKUP TO URL} e
+\texttt{RESTORE FROM URL} contra endpoints compatíveis com S3 \cite{F15}. Isso
+confirma um uso real de objeto para backup, não autoriza hospedar MDF/LDF como
+objetos. No PostgreSQL, uma base backup e uma sequência contínua de WAL
+permitem recuperação para um ponto no tempo \cite{F16}; ferramentas próprias
+podem enviar esses artefatos ao bucket.
+
+Como exemplos de adoção efetiva disponíveis na bibliografia indicada pelo
+professor, Elmasri e Navathe registram o uso de armazenamento de objetos pelo
+Facebook para fotografias, pelo Spotify para músicas e pelo Dropbox em sua
+infraestrutura. Esses casos, observados no contexto temporal da edição de 2016,
+demonstram aplicações reais do modelo de objetos sem transformá-lo em substituto
+automático para o armazenamento online do SGBD \cite[p.~592]{F20}.
+
+\begin{table}[H]
+\centering
+\caption{Usos corretos e usos arriscados de object storage}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+\textbf{Adequado quando suportado} & \textbf{Não presumir sem suporte explícito}\\
+\midrule
+backup/restore por API do SGBD & montar bucket como filesystem e hospedar dados ativos\\
+WAL/logs arquivados e objetos imutáveis & pequenas escritas síncronas no interior do objeto\\
+data lake e exportações analíticas & locking e renomeação com semântica POSIX\\
+retenção, versionamento e arquivo & RTO curto sem cache/cópia de recuperação rápida\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Comparação sistemática orientada ao SBD}
+
+\begin{footnotesize}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.14\textwidth}p{0.25\textwidth}p{0.25\textwidth}p{0.25\textwidth}@{}}
+\caption{Comparação entre NAS, SAN e armazenamento de objetos}\\
+\toprule
+\textbf{Critério} & \textbf{NAS} & \textbf{SAN} & \textbf{Objetos}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Critério} & \textbf{NAS} & \textbf{SAN} & \textbf{Objetos}\\
+\midrule
+\endhead
+Interface & arquivo remoto & bloco/LUN & API por chave\\
+Controle do filesystem & servidor NAS & host & não é filesystem comum\\
+Protocolos & SMB, NFS; AFP legado & FC, iSCSI, FCoE; extensões FCIP/iFCP & S3, CDMI ou API própria\\
+Dados online & possível se suportado e validado & encaixe natural & somente engine/camada projetada para API\\
+Logs online & requer persistência e baixa cauda & encaixe natural com redundância & em geral inadequado como log ativo\\
+Partilha & recurso nativo & não compartilhar LUN sem coordenação & acesso concorrente por API\\
+Escalabilidade & depende do cluster e namespace & depende de arrays/fabrics & tipicamente horizontal\\
+Falha de rede & afeta operações de arquivo/sessão & afeta caminho de bloco & afeta chamadas e restauração\\
+Segurança & ACL, identidade, assinatura/criptografia & zoning, masking, CHAP/rede isolada & IAM, chaves, políticas de bucket\\
+Operação & centraliza arquivos & exige volumes, fabric e multipath & exige políticas, inventário e controle de custo\\
+Melhor encaixe terciário & backup em arquivo e cópia rápida & staging ou repositório em bloco & backup, arquivo e data lake\\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+\subsection{Desempenho e comportamento em falha}
+
+A métrica decisiva muda com a carga. Commits síncronos observam latência de
+escrita durável; scans e backup observam vazão; consolidação observa justiça e
+isolamento entre workloads. NAS e iSCSI compartilham a possibilidade de usar
+Ethernet, mas expõem interfaces diferentes. FC pode isolar o tráfego, porém não
+remove filas no array. Object storage pode oferecer grande escala agregada,
+mas sua unidade e API não equivalem à atualização de página.
+
+Testes devem incluir perda de um caminho, controladora, switch e nó; reinício
+durante escrita; reconstrução de RAID; lotação; restauração integral e pontual;
+e operação degradada. Alta disponibilidade sem restauração comprovada cobre
+apenas parte do risco.
+
+\subsection{Segurança e recuperação}
+
+O controle de acesso deve aplicar privilégio mínimo, separar administração e
+dados, proteger credenciais e registrar operações. Zoning e masking reduzem
+exposição em SAN, mas não substituem autenticação do host. ACLs de SMB/NFS
+precisam considerar a conta do serviço. Em objetos, políticas de bucket e IAM
+devem impedir exclusão indevida.
+
+A CISA recomenda backups offline ou protegidos e testes regulares, pois
+ransomware procura cópias acessíveis \cite{F17}. Logo, snapshots no mesmo
+domínio administrativo precisam de uma cópia independente ou imutável. Fita
+removida pode fornecer isolamento físico, embora eleve o tempo de recuperação
+\cite{F18}.
+
+\section{Aplicação aos componentes do database engine}
+
+\begin{table}[H]
+\centering
+\caption{Requisitos por componente do SBD}
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.28\textwidth}YY@{}}
+\toprule
+\textbf{Componente} & \textbf{Necessidade dominante} & \textbf{Opções coerentes} & \textbf{Cuidado principal}\\
+\midrule
+Log/WAL ativo & escrita pequena, ordenada e durável & SAN; NAS explicitamente suportado & latência de cauda e cache protegido\\
+Dados e índices & aleatório, concorrência, capacidade & SAN; NAS certificado & filas, cache e failover\\
+Temporários & alta atividade, recriáveis & bloco local/SAN; SMB quando suportado & não prejudicar log e dados\\
+Réplicas & disponibilidade e leitura & bloco ou arquivo conforme engine & não confundir réplica com backup\\
+Snapshots & recuperação operacional rápida & array/NAS com integração & consistência e domínio de falha\\
+Backup recente & vazão e RTO & NAS, bloco de staging ou objetos & testar restauração e catálogo\\
+Arquivo longo & custo, retenção e isolamento & objetos e fita & reidratação, formato e integridade\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Separar log, dados e temporários pode reduzir interferência, mas somente se os
+volumes não convergirem para o mesmo gargalo físico. Réplica aumenta
+disponibilidade; backup permite voltar a um estado anterior. AST pode acomodar
+dados frios, mas não deve remover a previsibilidade do caminho de commit.
+
+\section{Casos reais e material audiovisual}
+
+\subsection{SQL Server com arquivos ativos em SMB}
+
+A Microsoft documenta SQL Server com compartilhamento SMB para dados, logs,
+\texttt{tempdb} e backup \cite{F14}. O caso prova que NAS não é limitado a
+arquivos frios. A conclusão válida é condicional: versões suportadas, conta de
+serviço, permissões, disponibilidade e desempenho do compartilhamento precisam
+obedecer à documentação. Não se deve generalizar o resultado para SMB1/CIFS ou
+equipamento sem redundância.
+
+\subsection{PostgreSQL sobre NFS}
+
+O PostgreSQL documenta NFS para o diretório de dados com montagem \texttt{hard}
+e persistência síncrona no servidor \cite{F13}. Esse caso mostra por que a
+semântica vale mais que a sigla. Um NFS configurado corretamente pode ser
+válido; uma montagem que transforma interrupção temporária em erro de I/O pode
+ameaçar a operação.
+
+\subsection{SQL Server e backup em S3}
+
+O suporte a \texttt{BACKUP TO URL} e \texttt{RESTORE FROM URL} em endpoints S3
+compatíveis demonstra integração real com objeto \cite{F15}. O banco continua
+mantendo seus arquivos ativos em armazenamento apropriado; o objeto recebe o
+artefato de backup. Políticas de retenção e imutabilidade fortalecem proteção,
+mas o RTO depende da capacidade de ler, transferir e restaurar o conjunto.
+
+\subsection{Material audiovisual}
+
+O vídeo da SNIA \textit{What is Object Storage}, apresentado por Alex McDonald,
+compara chave de objeto, nome de arquivo e número de bloco \cite{F19}. Ele será
+usado como apoio visual para a distinção conceitual, sem substituir as RFCs e a
+documentação técnica. Antes da apresentação, o grupo deve confirmar o link,
+selecionar um trecho curto e preparar uma explicação caso não haja internet.
+
+\subsection{Adoções publicadas de armazenamento de objetos}
+
+Os exemplos de Facebook, Spotify e Dropbox documentados por Elmasri e Navathe
+complementam os casos de suporte de SQL Server e PostgreSQL: são adoções
+publicadas, enquanto a documentação dos SGBDs comprova contratos de interface e
+condições de configuração. A distinção evita apresentar uma funcionalidade de
+produto como se fosse, por si só, um estudo de implantação \cite[p.~592]{F20}.
+
+\section{Recomendação geral}
+
+A decisão começa pelo requisito do engine e não pela marca do equipamento. Para
+cada cenário, deve-se documentar tecnologia, pré-condições, risco, alternativa,
+RPO/RTO e evidência de teste.
+
+\begin{footnotesize}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.15\textwidth}p{0.15\textwidth}p{0.19\textwidth}p{0.19\textwidth}p{0.13\textwidth}@{}}
+\caption{Recomendação por cenário}\\
+\toprule
+\textbf{Cenário} & \textbf{Primeira opção} & \textbf{Pré-condições} & \textbf{Risco/alternativa} & \textbf{Nível}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Cenário} & \textbf{Primeira opção} & \textbf{Pré-condições} & \textbf{Risco/alternativa} & \textbf{Nível}\\
+\midrule
+\endhead
+OLTP crítico & SAN FC ou iSCSI & multipath, cache protegido, teste degradado & custo; NAS empresarial certificado & secundário\\
+Ambiente médio sensível a custo & iSCSI ou NAS & Ethernet redundante, QoS, suporte do SGBD & contenção; bloco local replicado & secundário\\
+SQL Server consolidado & SMB 3 empresarial & ACLs, banda, failover e versão suportada & dependência do cluster; SAN & secundário\\
+PostgreSQL em NAS & NFSv4.x & montagem hard, escrita síncrona e teste de falha & semântica incorreta; SAN/iSCSI & secundário\\
+Backup operacional & NAS ou objeto & catálogo, cópia independente e restore testado & ransomware; imutabilidade/fita & terciário\\
+Arquivo longo & objeto e/ou fita & retenção, checksum e processo de recuperação & RTO alto; cache em disco/NAS & terciário\\
+Data lake & objeto & formato e engine compatíveis com API & custo de requisição/saída; NAS analítico & ambos\\
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+\subsection{Síntese para armazenamento secundário}
+
+Para dados e logs online de OLTP crítico, recomenda-se SAN em bloco quando a
+organização precisa de previsibilidade, multipath e isolamento e pode operar a
+complexidade: FC para fabric especializado ou iSCSI quando Ethernet é bem
+dominada. NAS é recomendável quando o SGBD suporta SMB/NFS, o serviço preserva
+durabilidade e a infraestrutura oferece banda, failover e observabilidade.
+
+\subsection{Síntese para armazenamento terciário}
+
+Para backup, retenção e arquivo, recomenda-se combinação de recuperação rápida
+em disco/NAS e cópia independente em objeto imutável ou fita, conforme RTO e
+custo. Object storage é especialmente adequado quando a ferramenta fala a API;
+fita é útil quando isolamento e retenção longa superam a necessidade de acesso
+imediato. Nenhuma cópia deve ser considerada pronta antes de um restore testado.
+
+\subsection{Procedimento de decisão}
+
+O grupo propõe sete perguntas: (1) qual interface o SGBD suporta? (2) qual
+latência de cauda é aceitável? (3) quais RPO/RTO? (4) quais domínios de falha
+devem ser eliminados? (5) quem operará a solução? (6) como será protegida e
+restaurada? (7) o comportamento foi medido em carga normal e degradada? A opção
+que não responde a uma dessas perguntas permanece candidata, não recomendação.
+
+\section{Conclusão}
+
+NAS entrega arquivos e centraliza o filesystem; SAN transporta blocos e deixa o
+host administrar volumes; armazenamento de objetos organiza conteúdo por
+chaves e API. SMB, NFS, iSCSI, FC, FCIP, iFCP e FCoE resolvem problemas
+diferentes e não devem ser usados como rótulos intercambiáveis. AFP é legado.
+AST complementa as arquiteturas ao mover regiões entre camadas, mas introduz
+telemetria, política e migração no caminho de desempenho.
+
+SAN continua forte para dados e logs online que exigem bloco e multipath. NAS é
+válido quando o fornecedor suporta arquivo remoto e a configuração preserva
+durabilidade. Objetos e fita completam backup, retenção e arquivo. A escolha
+correta não é a de maior especificação nominal, e sim a que cumpre a semântica
+do engine, RPO/RTO, segurança e operação durante falhas comprovadas por teste.
+
+\section{Autoria e uso de IA}
+
+O Codex apoiou organização, pesquisa, redação, expansão técnica e geração dos
+artefatos. Os prompts integrais estão arquivados em
+\texttt{prompts\_ia/prompts\_usuario.md}, e os prompts-chave estão reproduzidos
+neste PDF. A IA não foi tratada como fonte bibliográfica: suas afirmações foram
+confrontadas com o livro-texto, SNIA, RFCs e documentação oficial. A divisão
+abaixo registra a responsabilidade assumida por cada integrante na elaboração e
+na revisão da versão final.
+
+\section{Post-Mortem}
+
+\subsection{Divisão equilibrada de responsabilidades e decisões}
+
+O grupo distribuiu a versão final em cinco frentes de peso equivalente. Cada
+integrante ficou responsável por conteúdo, decisão metodológica, conferência das
+fontes e correspondência com os slides em sua frente.
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{@{}p{0.20\textwidth}p{0.31\textwidth}p{0.41\textwidth}@{}}
+\toprule
+\textbf{Integrante} & \textbf{Frente e entregáveis} & \textbf{Decisão tomada e justificativa}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Integrante} & \textbf{Frente e entregáveis} & \textbf{Decisão tomada e justificativa}\\
+\midrule
+\endhead
+\bottomrule
+\caption{Divisão de responsabilidades na elaboração e revisão da versão final.}
+\label{tab:autoria}
+\endlastfoot
+Daniel Rebouças de Sousa Barros & Método, caminho de I/O, arquivo/bloco/objeto e SMB/CIFS; revisão das Seções 2 a 4.2 e dos slides 2 a 5. & Adotou a abstração entregue ao host como eixo da comparação, porque isso evita confundir arquitetura, protocolo e mídia; separou SMB moderno do termo histórico CIFS/SMB1.\\
+Hugo Leandro Antunes & NFS, AFP, benefícios e limitações de NAS e casos PostgreSQL/SQL Server; revisão das Seções 4.3 a 4.5 e do slide 6. & Condicionou a recomendação de NAS à semântica documentada pelo SGBD, porque a sigla do protocolo não garante durabilidade, locking ou failover.\\
+Jeson Wen Chen & Arquitetura SAN, LUNs, FC-SW, iSCSI e multipath; revisão da Seção 5.1 a 5.3 e dos slides 7 e 8. & Priorizou redundância fim a fim e testes degradados, porque dois caminhos que compartilham switch ou controladora preservam o mesmo domínio de falha.\\
+João Batista Brasil Junior & FCIP, iFCP, FCoE e AST; revisão das Seções 5.4 a 6 e dos slides 9 e 10. & Separou as extensões de FC por camada e finalidade e tratou AST como política adaptativa, porque encapsulamento, gateway e convergência têm riscos distintos e a migração pode competir com o SGBD.\\
+Pedro Cintra Silveira & Object storage, secundário/terciário, recomendação, referências, Post-Mortem e integração relatório--slides; revisão das Seções 7 a 11 e dos slides 11 a 18. & Limitou objetos aos usos suportados e organizou a recomendação por cenário, porque interface, RPO/RTO e teste de restauração são mais decisivos do que o rótulo comercial do storage.\\
+\end{longtable}}
+
+\subsection{Log dos prompts-chave}
+
+O histórico completo contém 41 entradas. A tabela reproduz os sete pedidos que
+mais alteraram escopo, estrutura, conteúdo ou validação; reticências marcam
+apenas a supressão de instruções intermediárias do prompt P19. Todos foram
+dirigidos ao Codex/OpenAI pelo responsável pela interação com a ferramenta.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}p{0.10\textwidth}p{0.52\textwidth}p{0.30\textwidth}@{}}
+\toprule
+\textbf{ID/data} & \textbf{Prompt-chave} & \textbf{Resultado incorporado e verificação}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID/data} & \textbf{Prompt-chave} & \textbf{Resultado incorporado e verificação}\\
+\midrule
+\endhead
+\bottomrule
+\caption{Log dos prompts-chave efetivamente utilizados.}
+\label{tab:prompts-chave}
+\endlastfoot
+P01 / antes de 08/09 & ``Preciso realizar [...] a seguinte tarefa. Quero que você primeiro faça um plano de projeto em um .md [...] separado em etapas de pesquisa, desenvolvimento e resultados (slides e o PDF).'' & Originou proposta, plano, roadmap e separação dos entregáveis; o escopo foi depois confrontado item a item com o enunciado.\\
+P04 / 08/09 & ``A partir da proposta.md [...] implemente o trabalho necessário. Você pode apagar e modificar os arquivos que julgar não necessários para esse trabalho específico.'' & Produziu a primeira versão integrada; nenhuma afirmação da IA foi aceita como referência bibliográfica.\\
+P08 / 09/09 & ``Leia novamente todos os .md, principalmente proposta e plano de projeto. Atualize o trabalho, verificando se todas as etapas foram cumpridas [...] atualize o relatório [...] e os slides.'' & Gerou a auditoria de requisitos e a sincronização entre relatório, slides e roteiro.\\
+P09 / 09/09 & ``Lembre da parte do Post-Mortem de guardar todos os prompts usados para IA; guarde isso em uma nova pasta.'' & Criou o histórico cronológico; nesta revisão, os prompts-chave também passaram a constar no PDF.\\
+P19 / 10/09 & ``Analise o relatório da Atividade 1 e extraia todos os elementos estéticos e estruturais [...] use a proposta.md como guia oficial [...] revise o conteúdo produzido [...] salve este prompt [...] para o Post-Mortem.'' & Padronizou capa, tipografia, tabelas, organização das seções e processo de revisão; o grupo conferiu o PDF renderizado.\\
+P39 / 10/09 & ``Atualize o slide de acordo com esse nosso novo relatório. Tente deixar o mais didático possível [...] siga uma cronologia eficiente e adicione imagens e tabelas quando julgar necessário.'' & Reorganizou a apresentação em 18 slides e sincronizou protocolos, comparações e recomendações com o texto.\\
+P41 / 11/09 & ``Vamos dar prioridade à integração das fontes e dos prompts-chaves para dentro do PDF. Vamos também adicionar uma tabela de Post-Mortem [...] dividida igualmente quem fez o quê.'' & Inseriu rastreabilidade F01--F20, prompts-chave e as tabelas nominais de autoria e correções desta seção.\\
+\end{longtable}}
+
+\subsection{Erros da IA, correções e responsáveis}
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}p{0.23\textwidth}p{0.28\textwidth}p{0.32\textwidth}p{0.10\textwidth}@{}}
+\toprule
+\textbf{Erro ou risco gerado} & \textbf{Verificação} & \textbf{Correção incorporada} & \textbf{Quem corrigiu}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Erro ou risco gerado} & \textbf{Verificação} & \textbf{Correção incorporada} & \textbf{Quem corrigiu}\\
+\midrule
+\endhead
+\bottomrule
+\caption{Correções humanas aplicadas às respostas de IA.}
+\label{tab:erros-ia}
+\endlastfoot
+SMB/CIFS tratados como nomes atuais equivalentes. & Especificação Microsoft F04. & CIFS foi delimitado como denominação histórica ligada ao SMB1; SMB 2/3 passou a ser identificado por versão. & Daniel\\
+Rejeição genérica de NFS para dados ativos. & Documentação PostgreSQL F13. & Registraram-se montagem \texttt{hard}, exportação síncrona no servidor e necessidade de teste de interrupção. & Hugo\\
+SAN usada como sinônimo de Fibre Channel. & Definições SNIA F02 e livro F20. & SAN passou a designar a arquitetura; FC, iSCSI e FCoE foram separados como transportes de bloco, com multipath condicionado ao desenho. & Jeson\\
+FCIP, iFCP e FCoE agrupados como variações equivalentes; AST descrito como ganho automático. & RFCs F08/F09 e fontes F10--F12. & As tecnologias foram separadas por camada e alcance; AST recebeu riscos de migração, sazonalidade e competição por I/O. & João\\
+Objeto sugerido indistintamente para dados ativos e recomendações apresentadas como universais. & Fontes F03, F15, F16 e revisão da matriz. & Objetos foram limitados a APIs e usos suportados; recomendações passaram a depender de interface, RPO/RTO, operação e restore testado. & Pedro\\
+\end{longtable}}
+
+\subsection{Limitações e lições}
+
+Não houve benchmark próprio; por isso, não foram publicados números universais
+de IOPS, latência ou custo. A principal lição foi separar a resposta gerada pela
+IA da evidência: livro-texto, RFCs, definições técnicas e documentação oficial
+decidem as afirmações. Permanecem como ações operacionais do grupo ensaiar,
+confirmar prazo e responsável pela postagem e conferir os arquivos baixados do
+AVA após o envio.
+
+\bibliographystyle{plain}
+\bibliography{ref}
+\end{document}

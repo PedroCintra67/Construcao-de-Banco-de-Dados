@@ -1,0 +1,813 @@
+% =====================================================================
+%  BIBLIOGRAFIA -- BibTeX classico (\bibliographystyle{unsrt})
+%  As referencias citadas pelo enunciado ja estao aqui.
+%
+%  ATENCAO: nao ha comentario de verdade neste arquivo. O BibTeX ignora
+%  todo texto que nao pertenca a uma entrada, mas ele procura a proxima
+%  entrada varrendo o arquivo em busca do caractere arroba -- inclusive
+%  dentro de um bloco de comentario. Um bloco arroba-comment pula so ate
+%  o proximo arroba, e nao "por inteiro": os modelos que moravam no fim
+%  deste arquivo eram lidos como entradas reais, e a chave repetida entre
+%  eles fazia o BibTeX sair com erro em toda compilacao.
+%
+%  Os modelos foram para pesquisa/GUIA.md em 09/09/2026, em bloco de
+%  codigo Markdown, onde nenhum parser de BibTeX encosta. Ver
+%  postmortem.md secao 4, linha 27.
+%
+%  Corolario: nao escreva um arroba neste arquivo fora de uma entrada.
+%  E ao buscar entradas por script, ancore na coluna zero.
+% =====================================================================
+
+% ----- Referencias em destaque no enunciado -----
+
+@book{erl2013,
+  author    = {Erl, Thomas and Puttini, Ricardo and Mahmood, Zaigham},
+  title     = {Cloud Computing: Concepts, Technology \& Architecture},
+  publisher = {Prentice Hall},
+  address   = {Upper Saddle River},
+  year      = {2013}
+}
+
+@book{huawei2023,
+  author    = {{Huawei Technologies Co., Ltd.}},
+  title     = {Cloud Computing Technology},
+  publisher = {Springer},
+  address   = {Singapore},
+  year      = {2023},
+  note      = {Open access}
+}
+
+@misc{oliveira_guia,
+  author       = {Oliveira, Beatriz and Carvalho, Mariana},
+  title        = {Guia da Computação em Nuvem},
+  howpublished = {\url{https://archive.org/details/guia-da-computacao-em-nuvem}},
+  note         = {Acesso em: [PREENCHER]}
+}
+
+% ----- Referencias da disciplina -----
+
+@book{elmasri2016,
+  author    = {Elmasri, Ramez and Navathe, Shamkant B.},
+  title     = {Sistemas de Banco de Dados},
+  edition   = {7},
+  publisher = {Pearson},
+  address   = {São Paulo},
+  year      = {2016}
+}
+
+@book{silberschatz2020,
+  author    = {Silberschatz, Abraham and Korth, Henry F. and Sudarshan, S.},
+  title     = {Database System Concepts},
+  edition   = {7},
+  publisher = {McGraw-Hill},
+  address   = {New York},
+  year      = {2020}
+}
+
+@book{ozsu2020,
+  author    = {Özsu, M. Tamer and Valduriez, Patrick},
+  title     = {Principles of Distributed Database Systems},
+  edition   = {4},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2020}
+}
+
+% ----- Definicao canonica de cloud computing -----
+
+@techreport{nist800145,
+  author      = {Mell, Peter and Grance, Timothy},
+  title       = {The {NIST} Definition of Cloud Computing},
+  institution = {National Institute of Standards and Technology},
+  number      = {Special Publication 800-145},
+  year        = {2011},
+  doi         = {10.6028/NIST.SP.800-145}
+}
+
+% ----- Documentacao da Microsoft consultada na Etapa 1 (catalogo) -----
+%       Todas com data de acesso, conforme a metodologia do grupo.
+
+@misc{ms_vm_sizes,
+  author       = {{Microsoft}},
+  title        = {Virtual machine sizes overview --- Azure Virtual Machines},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/overview}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_blob_tiers,
+  author       = {{Microsoft}},
+  title        = {Access tiers for blob data --- Azure Storage},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{azure_blob_pricing,
+  author       = {{Microsoft}},
+  title        = {Azure Blob Storage pricing},
+  year         = {2026},
+  howpublished = {\url{https://azure.microsoft.com/en-us/pricing/details/storage/blobs/}},
+  note         = {Região: East US. Moeda: USD. Acesso em 6 set. 2026.
+                  Declara que o uso é calculado em GB binário,
+                  1\,GB $= 2^{30}$ bytes (GiB)}
+}
+
+@misc{ms_disks_types,
+  author       = {{Microsoft}},
+  title        = {Select a disk type for {Azure IaaS VMs} --- managed disks},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_files_billing,
+  author       = {{Microsoft}},
+  title        = {Understand {Azure Files} billing},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/files/understanding-billing}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_sqldb_purchasing,
+  author       = {{Microsoft}},
+  title        = {Purchasing models --- {Azure SQL Database}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_cosmos_overview,
+  author       = {{Microsoft}},
+  title        = {Azure {Cosmos DB} --- overview},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/cosmos-db/introduction}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_cosmos_ru,
+  author       = {{Microsoft}},
+  title        = {Request Units as a throughput and performance currency --- {Azure Cosmos DB}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/cosmos-db/request-units}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_pg_single_retire,
+  author       = {{Microsoft}},
+  title        = {Retiring {Azure Database for PostgreSQL} Single Server in 2025},
+  year         = {2025},
+  howpublished = {\url{https://techcommunity.microsoft.com/blog/adforpostgresql/retiring-azure-database-for-postgresql-single-server-in-2025/3783783}},
+  note         = {Aposentadoria em 28 mar. 2025. Acesso em 6 set. 2026}
+}
+
+@misc{ms_mysql_single_retire,
+  author       = {{Microsoft}},
+  title        = {Azure Database for {MySQL} --- Single Server retirement by 16 Sep 2024},
+  year         = {2024},
+  howpublished = {\url{https://techcommunity.microsoft.com/blog/adformysql/azure-database-for-mysql---single-server-retirement-by-16-sep-2024---migrate-to-/4237070}},
+  note         = {Aposentadoria em 16 set. 2024. Acesso em 6 set. 2026}
+}
+
+@misc{azure_synapse_pricing,
+  author       = {{Microsoft}},
+  title        = {Azure {Synapse Analytics} pricing},
+  year         = {2026},
+  howpublished = {\url{https://azure.microsoft.com/en-us/pricing/details/synapse-analytics/}},
+  note         = {Região: East US. Moeda: USD. Acesso em 6 set. 2026}
+}
+
+@misc{ms_synapse_limits,
+  author       = {{Microsoft}},
+  title        = {Capacity limits for dedicated {SQL} pool --- {Azure Synapse Analytics}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/synapse-analytics/sql-data-warehouse/sql-data-warehouse-service-capacity-limits}},
+  note         = {Acesso em 6 set. 2026. A página recomenda o
+                  {\it Microsoft Fabric Data Warehouse} para cargas novas}
+}
+
+@misc{ms_azure_local_overview,
+  author       = {{Microsoft}},
+  title        = {What is {Azure Local}? Overview and key benefits},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/azure-local/overview}},
+  note         = {Acesso em 9 set. 2026}
+}
+
+@misc{ms_azure_local_rename,
+  author       = {{Microsoft}},
+  title        = {Renaming {Azure Stack HCI} to {Azure Local}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/azure-local/rename-to-azure-local}},
+  note         = {Renomeação anunciada em nov. 2024. Acesso em 6 set. 2026}
+}
+
+@misc{ms_azure_arc,
+  author       = {{Microsoft}},
+  title        = {Azure {Arc} overview},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/azure-arc/overview}},
+  note         = {Acesso em 6 set. 2026}
+}
+
+@misc{ms_storage_redundancy,
+  author       = {{Microsoft}},
+  title        = {Data redundancy --- {Azure Storage}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy}},
+  note         = {Durabilidade: $\geq$11 noves (LRS), $\geq$12 (ZRS),
+                  $\geq$16 (GRS e GZRS). A camada Archive não é
+                  suportada em contas ZRS, GZRS ou RA-GZRS.
+                  Acesso em 6 set. 2026}
+}
+
+% ----- SLA: nao e mais pagina web, e um .docx consolidado por mes -----
+
+@misc{ms_sla_consolidado,
+  author       = {{Microsoft}},
+  title        = {Service Level Agreements ({SLA}) for Online Services ---
+                  edição consolidada de setembro de 2026},
+  year         = {2026},
+  howpublished = {\url{https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services}},
+  note         = {Seções \emph{Storage Accounts} e \emph{Azure Synapse
+                  Analytics}. Definição de \emph{Uptime Percentage}
+                  (100\% menos a taxa média de erro), tabela de
+                  \emph{Maximum Processing Time} por tipo de transação e as
+                  tabelas de crédito por camada e redundância. A URL que a
+                  documentação ainda cita para o SLA de armazenamento
+                  responde 301: o SLA por serviço deixou de ser página web e
+                  hoje é um único arquivo \texttt{.docx} versionado por mês.
+                  Acesso em 7 set. 2026}
+}
+
+% ----- Documentacao da Microsoft consultada na Etapa 2 -----
+
+@misc{ms_blob_types,
+  author       = {{Microsoft}},
+  title        = {Understanding block blobs, append blobs, and page blobs},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs}},
+  note         = {Acesso em 9 set. 2026}
+}
+
+@misc{ms_blob_intro,
+  author       = {{Microsoft}},
+  title        = {Introduction to {Azure Blob Storage}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction}},
+  note         = {``Users or client applications can access objects in Blob
+                  Storage via HTTP or HTTPS from anywhere in the world''.
+                  Formato do \emph{endpoint}, bibliotecas cliente, CLI,
+                  PowerShell, AzCopy, SFTP e NFS 3.0.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{ms_regions,
+  author       = {{Microsoft}},
+  title        = {What are {Azure} regions?},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/reliability/regions-overview}},
+  note         = {``Azure provides over 70 regions globally''; ``Every region
+                  is contained within a single geography that serves as a
+                  fixed data residency boundary''. Acesso em 7 set. 2026}
+}
+
+@misc{ms_availability_zones,
+  author       = {{Microsoft}},
+  title        = {What are {Azure} Availability Zones?},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview}},
+  note         = {``An availability zone is a logical grouping of one or more
+                  physically separate datacenters within a region''; ``Each
+                  availability zone has independent power, cooling, and
+                  networking infrastructure''; ``typically separated by several
+                  kilometers, and usually are within 100 kilometers of each
+                  other''; ``Microsoft strives to achieve an inter-zone
+                  communication with round-trip latency of less than
+                  approximately 2 milliseconds''; ``Azure doesn't charge for
+                  data transfer between availability zones in the same
+                  region''; e a tabela \emph{Regions with availability zones},
+                  onde constam East US e Brazil South. Acesso em 9 set. 2026}
+}
+
+@misc{ms_regions_paired,
+  author       = {{Microsoft}},
+  title        = {{Azure} region pairs and nonpaired regions},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/reliability/regions-paired}},
+  note         = {``many regions aren't paired, and instead use availability
+                  zones as their primary means of redundancy''; ``Many of the
+                  newer regions provide multiple availability zones for higher
+                  resiliency and don't have a region pair''; ``Deploying
+                  resources to a region in a pair doesn't automatically make
+                  them more resilient''; ``Brazil South is paired with South
+                  Central US, which is outside of the Brazil geography''; e a
+                  tabela \emph{Nonpaired regions}, com 13 regiões públicas sem
+                  par. A página não declara distância mínima entre regiões
+                  emparelhadas. Acesso em 9 set. 2026}
+}
+
+@misc{ms_synapse_compute,
+  author       = {{Microsoft}},
+  title        = {Manage compute resources for dedicated {SQL} pool --- {Azure} {Synapse} {Analytics}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/synapse-analytics/sql-data-warehouse/sql-data-warehouse-manage-compute-overview}},
+  note         = {``The architecture of dedicated SQL pool separates storage
+                  and compute, allowing each to scale independently''; tabela de
+                  DWU de DW100c a DW30000c, com 1 a 60 nós de computação sobre
+                  60 distribuições fixas; ``You're not charged for compute while
+                  compute is paused''; ``Each of the scale-out, pause, and
+                  resume operations can take several minutes to complete'';
+                  ``To perform a scale operation, dedicated SQL pool first kills
+                  all incoming queries and then rolls back transactions''. A
+                  página abre recomendando o Microsoft Fabric para cargas novas.
+                  Acesso em 9 set. 2026}
+}
+
+@misc{ms_storage_failover,
+  author       = {{Microsoft}},
+  title        = {{Azure} storage disaster recovery planning and failover},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance}},
+  note         = {``The time it takes for a customer-managed failover to
+                  complete after being initiated can vary, although it
+                  typically takes less than one hour'' --- a página não declara
+                  RTO contratual; ``Customer-managed unplanned failover usually
+                  involves some amount of data loss''; ``The new primary region
+                  is configured to be locally redundant (LRS) after the
+                  failover''; ``all archived blobs must be rehydrated to an
+                  online tier before the account can be configured for
+                  geo-redundancy''; ``You can't create a storage account
+                  configured for geo-redundancy with NFSv3 enabled''. Acesso em
+                  9 set. 2026}
+}
+
+@misc{ms_shared_responsibility,
+  author       = {{Microsoft}},
+  title        = {Shared responsibility in the cloud --- {Microsoft} {Azure}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility}},
+  note         = {Matriz de dez áreas de responsabilidade por modelo de serviço;
+                  ``For all cloud deployment types, you own your data and
+                  identities''; as quatro responsabilidades sempre retidas pelo
+                  cliente (dados, \emph{endpoints}, contas e gestão de acesso);
+                  e a ressalva de que o artigo usa ``responsibility'' em sentido
+                  de governança e ``is not intended to convey legal
+                  conclusions''. Acesso em 9 set. 2026}
+}
+
+@misc{ms_compliance_offerings,
+  author       = {{Microsoft}},
+  title        = {{Microsoft} compliance offerings},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/compliance/regulatory/offering-home}},
+  note         = {Índice das ofertas de conformidade por região. Lista
+                  \emph{PDPA (Argentina)} e \emph{GDPR (EU)}; \textbf{não} há
+                  entrada para a LGPD brasileira, e a URL análoga
+                  \texttt{offering-lgpd-brazil} responde HTTP 404. Acesso em 9
+                  set. 2026}
+}
+
+@misc{ms_purview_lgpd,
+  author       = {{Microsoft}},
+  title        = {{Microsoft} {Purview} {Compliance} {Manager} regulations list},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/purview/compliance-manager-regulations-list}},
+  note         = {``Compliance Manager provides a comprehensive set of
+                  regulatory templates for creating assessments''; as
+                  \emph{premium regulations} ``may be purchased by your
+                  organization''; e, na seção \emph{South America}, a entrada
+                  ``Brazil --- General Data Protection Law (LGPD)''. É recurso
+                  do Microsoft Purview, e não do Azure Storage. Acesso em 9 set.
+                  2026}
+}
+
+@misc{ms_scalability_account,
+  author       = {{Microsoft}},
+  title        = {Scalability and performance targets for standard storage
+                  accounts --- {Azure Storage}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/common/scalability-targets-standard-account}},
+  note         = {Capacidade padrão máxima de 5 PiB por conta; sem limite de
+                  \emph{containers} e \emph{blobs}; 40.000 requisições/s,
+                  60 Gbps de \emph{ingress} e 200 Gbps de \emph{egress} na
+                  lista de regiões que inclui East US e Brazil South, contra
+                  20.000, 25 e 50 nas demais; 400 regras de IP, 400 de VNet e
+                  200 \emph{private endpoints}. Aumentos de teto são obtidos
+                  por solicitação ao suporte. Acesso em 7 set. 2026}
+}
+
+@misc{ms_scalability_blob,
+  author       = {{Microsoft}},
+  title        = {Scalability and performance targets for {Blob} storage ---
+                  {Azure Storage}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/scalability-targets}},
+  note         = {\emph{Block blob} de até 50.000 blocos de 4.000 MiB
+                  (aproximadamente 190,7 TiB); 3.000 requisições/s por
+                  \emph{blob}; e a seção \emph{Hot partitions}, em que a chave
+                  de partição é conta mais \emph{container} mais \emph{blob} e
+                  uma partição quente devolve 503 ``before the storage account
+                  approaches its documented scalability limits''.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{ms_storage_encryption,
+  author       = {{Microsoft}},
+  title        = {{Azure Storage} encryption for data at rest},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/common/storage-service-encryption}},
+  note         = {``256-bit AES Galois/Counter Mode (AES-GCM)'',
+                  ``FIPS 140-2 compliant'' e ``Azure Storage encryption is
+                  enabled for all storage accounts. You can't disable Azure
+                  Storage encryption''. Chaves da Microsoft ou do cliente em
+                  Key Vault ou Managed HSM; \emph{infrastructure encryption}
+                  com dois algoritmos e duas chaves.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{ms_blob_security,
+  author       = {{Microsoft}},
+  title        = {Security recommendations for {Blob} storage},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations}},
+  note         = {Microsoft Entra ID e RBAC no lugar de \emph{Shared Key};
+                  ``Disallow Shared Key authorization''; SAS de delegação de
+                  usuário; ``Require secure transfer (HTTPS)'';
+                  \emph{private endpoints}; \emph{soft delete}; e
+                  armazenamento imutável WORM. Acesso em 7 set. 2026}
+}
+
+@misc{ms_soft_delete,
+  author       = {{Microsoft}},
+  title        = {Soft delete for blobs --- {Azure Storage}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview}},
+  note         = {``All soft-deleted data is billed at the same rate as active
+                  data''. Acesso em 7 set. 2026}
+}
+
+@misc{ms_rehydrate,
+  author       = {{Microsoft}},
+  title        = {Overview of blob rehydration from the archive tier},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview}},
+  note         = {Prioridade padrão em até 15 h e alta prioridade em menos de
+                  1 h, ambas para objetos abaixo de 10 GB; e
+                  ``A maximum of 10 GiB per storage account can be rehydrated
+                  per hour with priority retrieval'' --- limite da conta, e
+                  não do \emph{blob}, com o aviso de que os prazos não escalam
+                  linearmente com o volume. Acesso em 7 set. 2026}
+}
+
+@misc{ms_synapse_data_processed,
+  author       = {{Microsoft}},
+  title        = {Cost management for serverless {SQL} pool ---
+                  {Azure Synapse Analytics}},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/data-processed}},
+  note         = {Definição de \emph{data processed} em três parcelas --- dado
+                  lido, resultados intermediários trafegados em formato não
+                  comprimido, e escrita via CETAS --- e o exemplo
+                  ``the query processes 6 TB because it reads 1 TB and
+                  transfers 5 TB of uncompressed data''. Arredondamento ao MB
+                  e mínimo de 10 MB por consulta; \emph{cost control} com
+                  limites diário, semanal e mensal em TB. A página abre
+                  recomendando o \emph{Microsoft Fabric Data Warehouse} para
+                  cargas novas. Acesso em 7 set. 2026}
+}
+
+% ----- Paginas de preco -----
+
+@misc{azure_bandwidth_pricing,
+  author       = {{Microsoft}},
+  title        = {Bandwidth pricing --- {Microsoft Azure}},
+  year         = {2026},
+  howpublished = {\url{https://azure.microsoft.com/en-us/pricing/details/bandwidth/}},
+  note         = {Moeda: USD. Rótulos de faixa ``First 100 GB/Month'' até
+                  ``Next 350 TB/Month'', ``Contact us for over 500 TB'', e a
+                  nota ``Note: 1 TB = 1,000 GB'' --- unidade decimal, ao
+                  contrário da página do Blob. Do FAQ: a lista de regiões por
+                  zona (East US na Zona 1, Brazil South na Zona 3),
+                  ``Is data transfer between Azure services located within the
+                  same region charged? No.'', o egress gratuito para quem
+                  deixa a Azure e a isenção de egress para clientes acadêmicos
+                  EES. Ao contrário da página do Blob, esta publica os valores
+                  no HTML estático. Acesso em 7 set. 2026}
+}
+
+% ----- Azure Retail Prices REST API: a fonte dos precos -----
+%       As paginas de preco do Blob e do Synapse devolvem "$-" sem
+%       JavaScript. A API e oficial, documentada e sem autenticacao.
+
+@misc{ms_retail_prices_api,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {REST API} overview},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices}},
+  note         = {``This API gives you an unauthenticated experience to get
+                  retail rates for all Azure services''. O campo
+                  \texttt{tierMinimumUnits} traz o piso da faixa de volume:
+                  ``Minimum units of consumption to avail the price''.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{azure_prices_blob_hns,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {REST API} --- preços do
+                  {\it General Block Blob v2 Hierarchical Namespace} em
+                  {East US}},
+  year         = {2026},
+  howpublished = {\url{https://prices.azure.com/api/retail/prices}},
+  note         = {Consulta com filtro \texttt{serviceName eq 'Storage'},
+                  \texttt{armRegionName eq 'eastus'},
+                  \texttt{productName eq 'General Block Blob v2 Hierarchical
+                  Namespace'} e \texttt{priceType eq 'Consumption'}.
+                  Medidores usados: \texttt{Hot ZRS Data Stored} (três
+                  faixas), \texttt{Hot ZRS Read/Write Operations}, os
+                  equivalentes \texttt{Cool ZRS} e \texttt{Cold ZRS} com
+                  \texttt{Data Retrieval} e \texttt{Early Delete}, e
+                  \texttt{Archive LRS Data Stored}, \texttt{Read Operations},
+                  \texttt{Priority Read Operations},
+                  \texttt{Write Operations}, \texttt{Data Retrieval},
+                  \texttt{Priority Data Retrieval} e \texttt{Early Delete}.
+                  Região: East US. Moeda: USD. Acesso em 7 set. 2026}
+}
+
+@misc{azure_prices_blob_brazil,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {REST API} --- os mesmos medidores em
+                  {Brazil South}},
+  year         = {2026},
+  howpublished = {\url{https://prices.azure.com/api/retail/prices}},
+  note         = {Mesma consulta anterior, com
+                  \texttt{armRegionName eq 'brazilsouth'}. Hot ZRS na primeira
+                  faixa: 0,040700 (mais 56,5\% que East US); acima de
+                  500 TiB: 0,037400; Archive LRS: 0,003620 (mais 265,7\%).
+                  Moeda: USD. Acesso em 7 set. 2026}
+}
+
+@misc{azure_prices_bandwidth,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {REST API} --- medidores de banda},
+  year         = {2026},
+  howpublished = {\url{https://prices.azure.com/api/retail/prices}},
+  note         = {Consulta com \texttt{serviceName eq 'Bandwidth'} e
+                  \texttt{priceType eq 'Consumption'}, no produto
+                  \texttt{Rtn Preference: MGN}, para
+                  \texttt{armRegionName eq 'eastus'} e
+                  \texttt{'brazilsouth'}. Medidores:
+                  \texttt{Standard Data Transfer In} (0,0),
+                  \texttt{Standard Data Transfer Out} (faixas),
+                  \texttt{Standard Inter-Region Data Transfer} e
+                  \texttt{Standard Inter-Availability Zone Data Transfer}.
+                  A replicação geográfica de conta de armazenamento está em
+                  \texttt{Geo-Replication v2 Data Transfer}, do produto
+                  \texttt{Storage - Bandwidth}. Moeda: USD.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{azure_prices_synapse,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {REST API} --- medidores do
+                  {\it Azure Synapse Analytics} em {East US}},
+  year         = {2026},
+  howpublished = {\url{https://prices.azure.com/api/retail/prices}},
+  note         = {Consulta com
+                  \texttt{serviceName eq 'Azure Synapse Analytics'} e
+                  \texttt{armRegionName eq 'eastus'}. Medidores:
+                  \texttt{Serverless SQL Pool / Standard Data Processed}
+                  (5,00 por TB); \texttt{Dedicated SQL Pool}, SKUs DW100c a
+                  DW30000c, todos a 1,51 USD por 100 DWU-hora, mais as duas
+                  linhas de \texttt{Reservation} do DW100c;
+                  \texttt{SQL Provisioned Storage} (23,00 por TB-mês);
+                  \texttt{SQL Provisioned Disaster Recovery Storage} (0,0562
+                  por GB-mês em RA-GRS); e os medidores de Spark,
+                  Data Explorer, Data Flow e \emph{pipelines}. Moeda: USD.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{ms_blob_smart,
+  author       = {{Microsoft}},
+  title        = {Optimize costs with smart tier},
+  year         = {2026},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-smart}},
+  note         = {\emph{``Smart tier is generally available in all public cloud
+                  regions with zonal redundancies''};
+                  \emph{``Smart tier doesn't support the archive tier''};
+                  pré-requisito de \emph{``Zone-redundant storage (ZRS, GZRS,
+                  or RA-GZRS)''}; e \emph{``There's no smart tier specific
+                  capacity meter or price''}. Acesso em 7 set. 2026}
+}
+
+@misc{azure_prices_reserved,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {REST API} --- {\it Storage Reserved
+                  Capacity} em {East US}},
+  year         = {2026},
+  howpublished = {\url{https://prices.azure.com/api/retail/prices}},
+  note         = {Consulta com filtro \texttt{serviceName eq 'Storage'},
+                  \texttt{armRegionName eq 'eastus'},
+                  \texttt{priceType eq 'Reservation'} e
+                  \texttt{productName eq 'Storage Reserved Capacity'}.
+                  SKUs de três anos usados: \texttt{Hot - 1 PB ZRS}
+                  (608.510,00), \texttt{Cool - 1 PB ZRS} (444.680,00) e
+                  \texttt{Archive - 1 PB LRS} (29.150,00). A API publica o
+                  total do compromisso, não o preço por GiB. Não há nenhum
+                  SKU da camada Cold nesta região. Moeda: USD.
+                  Acesso em 7 set. 2026}
+}
+
+@misc{supermicro_asg2015s,
+  author       = {{Supermicro}},
+  title        = {Supermicro {eStore} --- 2U {Gold Series A+ Server}
+                  {ASG-2015S-E1CR24L-01-G2}},
+  year         = {2026},
+  howpublished = {\url{https://store.supermicro.com/us_en/systems/storage-servers.html}},
+  note         = {Preço público de fabricante, pela exceção declarada na
+                  decisão 1.5: US\$ 52.954,20, com a configuração impressa na
+                  mesma linha --- um AMD EPYC 9334, oito módulos de 64 GB
+                  DDR5, um SSD SATA de 960 GB, \textbf{24 discos SAS3 de
+                  22 TB} e dois SSD NVMe de 3,8 TB. Valor conferido também em
+                  \url{https://store.supermicro.com/us_en/systems/gold-series.html},
+                  com o mesmo resultado. Acesso em 7 set. 2026}
+}
+
+@misc{rev_putblock,
+ author = {{Microsoft}},
+ title = {Put Block List},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/rest/api/storageservices/put-block-list}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_copyblob,
+ author = {{Microsoft}},
+ title = {Copy Blob: operação e faturamento},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/rest/api/storageservices/copy-blob}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_rehydrate,
+ author = {{Microsoft}},
+ title = {Blob rehydration from the archive tier},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_serverless,
+ author = {{Microsoft}},
+ title = {Serverless SQL pool in Azure Synapse Analytics},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/on-demand-workspace-overview}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_delta,
+ author = {{Microsoft}},
+ title = {Query Delta Lake files using serverless SQL pool},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/synapse-analytics/sql/query-delta-lake-format}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{ms_dbx_reference_architecture,
+  author       = {{Microsoft}},
+  title        = {Create a Modern Analytics Architecture by Using {Azure Databricks}},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/azure-databricks-modern-analytics-architecture}},
+  note         = {Arquitetura com dados Gold, Databricks SQL e Power BI. Acesso em 11 set. 2026.}
+}
+
+@misc{ms_dbx_sql_warehouse,
+  author       = {{Microsoft}},
+  title        = {Connect to a {SQL} warehouse --- {Azure Databricks}},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/databricks/compute/sql-warehouse/}},
+  note         = {SQL Warehouse como computação de consulta e integração com ferramentas de BI. Acesso em 11 set. 2026.}
+}
+
+@misc{ms_dbx_sql_dbu,
+  author       = {{Microsoft}},
+  title        = {Serverless {DBU} consumption by {SKU} --- {Azure Databricks}},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/databricks/resources/pricing}},
+  note         = {Tabela de consumo do SQL Serverless: Medium, 24 DBU/h. Acesso em 11 set. 2026.}
+}
+
+@misc{ms_dbx_bi_settings,
+  author       = {{Microsoft}},
+  title        = {{SQL} warehouse settings for {BI} workloads --- {Azure Databricks}},
+  howpublished = {\url{https://learn.microsoft.com/en-us/azure/databricks/compute/sql-warehouse/bi-workload-settings}},
+  note         = {Orientação para DirectQuery, auto-stop e dimensionamento inicial em Medium. Acesso em 11 set. 2026.}
+}
+
+@misc{azure_prices_dbx_sql,
+  author       = {{Microsoft}},
+  title        = {Azure Retail Prices {API}: {Azure Databricks} em {East US}},
+  howpublished = {\url{https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview\&\%24filter=serviceName+eq+\%27Azure+Databricks\%27+and+armRegionName+eq+\%27eastus\%27+and+priceType+eq+\%27Consumption\%27}},
+  note         = {Produto Azure Databricks Regional, SKU Premium Serverless SQL, medidor Premium Serverless SQL DBU, US\$ 0,70/DBU-h. Consulta oficial à API em 10 set. 2026; conferência em 11 set. 2026.}
+}
+
+@misc{rev_medallion,
+ author = {{Microsoft}},
+ title = {Data warehousing architecture},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/databricks/sql/get-started/data-warehousing-concepts}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_db_best,
+ author = {{Microsoft}},
+ title = {Developer best practices on Databricks},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/databricks/developers/best-practices}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_db_config,
+ author = {{Microsoft}},
+ title = {Compute configuration reference: Azure Databricks},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/databricks/compute/configure}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_db_pricing,
+ author = {{Microsoft}},
+ title = {Azure Databricks pricing: Jobs Compute, DS13 v2},
+ year = {2026},
+ howpublished = {\url{https://azure.microsoft.com/en-us/pricing/details/databricks/}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_adf_notebook,
+ author = {{Microsoft}},
+ title = {Transform data with Databricks Notebook},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/data-factory/transform-data-databricks-notebook}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_adf_job,
+ author = {{Microsoft}},
+ title = {Transform data by running a Databricks job},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/data-factory/transform-data-databricks-job}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_adf_copy,
+ author = {{Microsoft}},
+ title = {Copy activity performance optimization features},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/data-factory/copy-activity-performance-features}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_adf_ir,
+ author = {{Microsoft}},
+ title = {Optimizing performance of the Azure Integration Runtime},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime-performance}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_adf_performance,
+ author = {{Microsoft}},
+ title = {Mapping data flows performance and tuning guide},
+ year = {2026},
+ howpublished = {\url{https://learn.microsoft.com/en-us/azure/data-factory/concepts-data-flow-performance}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{rev_adf_pricing,
+ author = {{Microsoft}},
+ title = {Data Factory pricing: orchestration, execution and data flows},
+ year = {2026},
+ howpublished = {\url{https://azure.microsoft.com/en-us/pricing/details/data-factory/data-pipeline/}},
+ note = {Acesso em 10 set. 2026.}
+}
+
+@misc{aws_rds,
+ author = {{Amazon Web Services}},
+ title = {What is Amazon Relational Database Service ({Amazon RDS})?},
+ year = {2026},
+ howpublished = {\url{https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html}},
+ note = {Documentação oficial do serviço gerenciado de banco relacional. Acesso em 10 set. 2026.}
+}
+
+@misc{aws_storage_options,
+ author = {{Amazon Web Services}},
+ title = {Storage options for your {Amazon EC2} instances},
+ year = {2026},
+ howpublished = {\url{https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Storage.html}},
+ note = {Documentação oficial: EBS para blocos, EFS e FSx para arquivos e S3 para objetos. Acesso em 10 set. 2026.}
+}
+
+@misc{aws_s3,
+ author = {{Amazon Web Services}},
+ title = {What is Amazon {S3}?},
+ year = {2026},
+ howpublished = {\url{https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html}},
+ note = {Documentação oficial do armazenamento de objetos e de suas classes de acesso. Acesso em 10 set. 2026.}
+}

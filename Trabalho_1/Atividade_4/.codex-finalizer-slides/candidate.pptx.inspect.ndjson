@@ -1,0 +1,415 @@
+{"kind":"deck","id":"pr/698vso","name":"Deck"}
+{"kind":"layout","layoutId":"b07845ff-5d83-4e25-8163-6589f7ac3da9","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"75663607-2586-48ef-9da1-154bdf46b8f1","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/xw9vbz","slide":1,"title":"COMPUTAÇÃO E","textShapes":4}
+{"kind":"shape","id":"sh/zid436dw","slide":1,"bbox":[0,0,650,720]}
+{"kind":"textbox","id":"sh/ehkna1wr","slide":1,"text":"COMPUTAÇÃO E\nARMAZENAMENTO\nEM NUVEM","textPreview":"COMPUTAÇÃO E | ARMAZENAMENTO | EM NUVEM","textChars":35,"textLines":3,"bbox":[68,86,540,235]}
+{"kind":"shape","id":"sh/dgbm1wv6","slide":1,"bbox":[70,338,96,6]}
+{"kind":"textbox","id":"sh/cf258rel","slide":1,"text":"Microsoft Azure, engenharia de dados e estudo de um acervo de 3,5 PB","textPreview":"Microsoft Azure, engenharia de dados e estudo de um acervo de 3,5 PB","textChars":68,"textLines":1,"bbox":[70,370,500,86]}
+{"kind":"textbox","id":"sh/rut4zmd0","slide":1,"text":"UFRJ  |  Construção de Bancos de Dados","textPreview":"UFRJ  |  Construção de Bancos de Dados","textChars":38,"textLines":1,"bbox":[70,558,480,28]}
+{"kind":"textbox","id":"sh/qtkn6hwf","slide":1,"text":"Daniel Barros  •  Hugo Antunes  •  Jeson Chen  •  João Junior  •  Pedro Silveira","textPreview":"Daniel Barros  •  Hugo Antunes  •  Jeson Chen  •  João Junior  •  Pedro Silveira","textChars":80,"textLines":1,"bbox":[70,606,520,58]}
+{"kind":"image","id":"im/pkzu54n2","slide":1,"name":"","geometry":"rect","alt":"Ilustração abstrata de computação em nuvem e armazenamento","bbox":[0,0,1280,720]}
+{"kind":"notes","id":"nt/xw9vbz","slide":1,"text":"Estudo acadêmico hipotético. Não houve implantação ou benchmark em escala de petabytes. Ilustração gerada para apoio visual e sem representação de infraestrutura real."}
+{"kind":"slide","id":"sl/av28fc","slide":2,"title":"O PROBLEMA","textShapes":17}
+{"kind":"textbox","id":"sh/wve5orut","slide":2,"text":"O PROBLEMA","textPreview":"O PROBLEMA","textChars":10,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/bulovmto","slide":2,"text":"Escopo e método","textPreview":"Escopo e método","textChars":15,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/atcnmhc3","slide":2,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/lkn61wbq","slide":2,"text":"3,5 PB","textPreview":"3,5 PB","textChars":6,"textLines":1,"bbox":[76,184,250,62]}
+{"kind":"shape","id":"sh/kjepsru5","slide":2,"bbox":[76,248,54,4]}
+{"kind":"textbox","id":"sh/ji5ozmtk","slide":2,"text":"acervo tratado acumulado","textPreview":"acervo tratado acumulado","textChars":24,"textLines":1,"bbox":[76,260,250,64]}
+{"kind":"textbox","id":"sh/yhwnqhcz","slide":2,"text":"60 meses","textPreview":"60 meses","textChars":8,"textLines":1,"bbox":[372,184,250,62]}
+{"kind":"shape","id":"sh/1o36pcv6","slide":2,"bbox":[372,248,54,4]}
+{"kind":"textbox","id":"sh/0na5g7u1","slide":2,"text":"retenção histórica","textPreview":"retenção histórica","textChars":18,"textLines":1,"bbox":[372,260,250,64]}
+{"kind":"textbox","id":"sh/udwnexsr","slide":2,"text":"1 lote/dia","textPreview":"1 lote/dia","textChars":10,"textLines":1,"bbox":[676,184,250,62]}
+{"kind":"shape","id":"sh/vepon2tc","slide":2,"bbox":[676,248,54,4]}
+{"kind":"textbox","id":"sh/gfy5g7ax","slide":2,"text":"ingestão e transformação","textPreview":"ingestão e transformação","textChars":24,"textLines":1,"bbox":[676,260,250,64]}
+{"kind":"textbox","id":"sh/hg76pcbi","slide":2,"text":"8 horas","textPreview":"8 horas","textChars":7,"textLines":1,"bbox":[976,184,230,62]}
+{"kind":"shape","id":"sh/ihgnihs3","slide":2,"bbox":[976,248,54,4]}
+{"kind":"textbox","id":"sh/3ipormto","slide":2,"text":"janela operacional","textPreview":"janela operacional","textChars":18,"textLines":1,"bbox":[976,260,230,64]}
+{"kind":"textbox","id":"sh/4jypkra9","slide":2,"text":"Pergunta central","textPreview":"Pergunta central","textChars":16,"textLines":1,"bbox":[76,390,220,30]}
+{"kind":"textbox","id":"sh/5k76twbe","slide":2,"text":"Como armazenar, preparar e consultar o histórico com custos rastreáveis?","textPreview":"Como armazenar, preparar e consultar o histórico com custos rastreáveis?","textChars":72,"textLines":1,"bbox":[76,428,580,100]}
+{"kind":"textbox","id":"sh/q507mhsz","slide":2,"text":"Método","textPreview":"Método","textChars":6,"textLines":1,"bbox":[736,390,180,30]}
+{"kind":"textbox","id":"sh/r69ovmtk","slide":2,"text":"Preços oficiais + hipóteses de consumo + modelo reproduzível","textPreview":"Preços oficiais + hipóteses de consumo + modelo reproduzível","textChars":60,"textLines":1,"bbox":[736,428,460,76]}
+{"kind":"textbox","id":"sh/na94jmps","slide":2,"text":"Resultado: estimativa condicional, não orçamento fechado","textPreview":"Resultado: estimativa condicional, não orçamento fechado","textChars":56,"textLines":1,"bbox":[736,536,460,34]}
+{"kind":"textbox","id":"sh/290na187","slide":2,"text":"Hipóteses e método: relatório, Seções 1 e 4","textPreview":"Hipóteses e método: relatório, Seções 1 e 4","textChars":43,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/pcb6lw7y","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/av28fc","slide":2,"text":"O acervo representa dados tratados, não três cópias integrais. Os tempos e volumes de processamento são hipóteses do modelo. Tarifas: Azure Retail Prices API, East US, USD, 10/09/2026."}
+{"kind":"slide","id":"sl/xj7qmx","slide":3,"title":"FUNDAMENTOS","textShapes":10}
+{"kind":"textbox","id":"sh/jmxcj2ps","slide":3,"text":"FUNDAMENTOS","textPreview":"FUNDAMENTOS","textChars":11,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/kn6ts7qx","slide":3,"text":"O que caracteriza uma nuvem","textPreview":"O que caracteriza uma nuvem","textChars":27,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/lofulc7i","slide":3,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/ax4bmx8v","slide":3,"text":"RECURSOS\nSOB DEMANDA","textPreview":"RECURSOS | SOB DEMANDA","textChars":20,"textLines":2,"bbox":[492,252,296,124]}
+{"kind":"textbox","id":"sh/bydcf2pg","slide":3,"text":"Autoatendimento\nprovisionamento sem compra","textPreview":"Autoatendimento | provisionamento sem compra","textChars":42,"textLines":2,"bbox":[92,176,292,94]}
+{"kind":"textbox","id":"sh/wzmtonq1","slide":3,"text":"Elasticidade\ncapacidade cresce ou encerra","textPreview":"Elasticidade | capacidade cresce ou encerra","textChars":41,"textLines":2,"bbox":[896,176,292,94]}
+{"kind":"textbox","id":"sh/x0vuhs7m","slide":3,"text":"Serviço medido\ncapacidade, horas e operações","textPreview":"Serviço medido | capacidade, horas e operações","textChars":44,"textLines":2,"bbox":[92,424,292,94]}
+{"kind":"textbox","id":"sh/utovyh8f","slide":3,"text":"Acesso pela rede\ninfraestrutura compartilhada","textPreview":"Acesso pela rede | infraestrutura compartilhada","textChars":45,"textLines":2,"bbox":[896,424,292,94]}
+{"kind":"shape","id":"sh/vuhcrmp0","slide":3,"bbox":[384,223,108,91]}
+{"kind":"shape","id":"sh/be1s7a10","slide":3,"bbox":[788,223,108,91]}
+{"kind":"shape","id":"sh/adsby50f","slide":3,"bbox":[384,314,108,157]}
+{"kind":"shape","id":"sh/xg3a9kj6","slide":3,"bbox":[788,314,108,157]}
+{"kind":"textbox","id":"sh/wfut0fil","slide":3,"text":"A equipe continua responsável pelos dados, identidades e regras de acesso","textPreview":"A equipe continua responsável pelos dados, identidades e regras de acesso","textChars":73,"textLines":1,"bbox":[270,590,740,34]}
+{"kind":"textbox","id":"sh/jilsba1c","slide":3,"text":"NIST SP 800-145; Microsoft, Shared responsibility in the cloud","textPreview":"NIST SP 800-145; Microsoft, Shared responsibility in the cloud","textChars":62,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/yhcb250r","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/xj7qmx","slide":3,"text":"Serviço medido não implica um único modelo de cobrança. A fronteira de responsabilidade muda conforme o modelo de serviço."}
+{"kind":"slide","id":"sl/kb4ros","slide":4,"title":"FUNDAMENTOS","textShapes":5}
+{"kind":"textbox","id":"sh/9kvypgrq","slide":4,"text":"FUNDAMENTOS","textPreview":"FUNDAMENTOS","textChars":11,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/mhkfu1sz","slide":4,"text":"Modelos de serviço","textPreview":"Modelos de serviço","textChars":18,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/nidwn69k","slide":4,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/1gbelwru","slide":4,"text":"DBaaS e DWaaS são especializações usuais de PaaS","textPreview":"DBaaS e DWaaS são especializações usuais de PaaS","textChars":48,"textLines":1,"bbox":[70,590,720,34]}
+{"kind":"textbox","id":"sh/edkfq1s3","slide":4,"text":"Relatório, Seção 2.2; NIST e documentação oficial Azure","textPreview":"Relatório, Seção 2.2; NIST e documentação oficial Azure","textChars":55,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/zetwj69o","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"table","id":"tb/xcri103a","slide":4,"name":"","rows":6,"cols":4,"preview":"Modelo | O provedor entrega | Responsabilidade que permanece | Exemplo","bbox":[70,168,1140,390]}
+{"kind":"notes","id":"nt/kb4ros","slide":4,"text":"Exemplos equivalentes na AWS constam no relatório: EC2, Elastic Beanstalk, Microsoft 365 não tem equivalência simples, RDS e Redshift."}
+{"kind":"slide","id":"sl/4ps8i5","slide":5,"title":"TIPOS DE NUVEM","textShapes":9}
+{"kind":"shape","id":"sh/a5krm14b","slide":5,"bbox":[0,0,610,720]}
+{"kind":"textbox","id":"sh/b6d8f6lw","slide":5,"text":"TIPOS DE NUVEM","textPreview":"TIPOS DE NUVEM","textChars":14,"textLines":1,"bbox":[64,52,470,26]}
+{"kind":"textbox","id":"sh/kvm9svmd","slide":5,"text":"Pública, privada e híbrida","textPreview":"Pública, privada e híbrida","textChars":26,"textLines":1,"bbox":[64,92,480,90]}
+{"kind":"textbox","id":"sh/lwvalg3y","slide":5,"text":"Pública","textPreview":"Pública","textChars":7,"textLines":1,"bbox":[64,230,150,28]}
+{"kind":"textbox","id":"sh/y94rql4n","slide":5,"text":"Serviços oferecidos pelo provedor a vários clientes, com isolamento lógico.","textPreview":"Serviços oferecidos pelo provedor a vários clientes, com isolamento lógico.","textChars":75,"textLines":1,"bbox":[64,264,430,70]}
+{"kind":"textbox","id":"sh/jud8jql8","slide":5,"text":"Privada","textPreview":"Privada","textChars":7,"textLines":1,"bbox":[64,356,150,28]}
+{"kind":"textbox","id":"sh/0z29grm9","slide":5,"text":"Ambiente exclusivo de uma organização, operado internamente ou por terceiro.","textPreview":"Ambiente exclusivo de uma organização, operado internamente ou por terceiro.","textChars":76,"textLines":1,"bbox":[64,390,430,70]}
+{"kind":"textbox","id":"sh/10bq9w3u","slide":5,"text":"Híbrida","textPreview":"Híbrida","textChars":7,"textLines":1,"bbox":[64,482,150,28]}
+{"kind":"textbox","id":"sh/tw7idwbu","slide":5,"text":"Integra sistemas locais e serviços públicos com identidade, rede e governança comuns.","textPreview":"Integra sistemas locais e serviços públicos com identidade, rede e governança comuns.","textChars":85,"textLines":1,"bbox":[64,516,430,80]}
+{"kind":"textbox","id":"sh/8vyh4ra9","slide":5,"text":"Comprar servidores não cria, sozinho, uma nuvem privada","textPreview":"Comprar servidores não cria, sozinho, uma nuvem privada","textChars":55,"textLines":1,"bbox":[64,642,480,28]}
+{"kind":"image","id":"im/srat0bex","slide":5,"name":"","geometry":"rect","alt":"Ilustração de nuvem pública conectada a ambiente privado","bbox":[530,0,750,720]}
+{"kind":"notes","id":"nt/4ps8i5","slide":5,"text":"Fonte conceitual: NIST SP 800-145. Exemplos e detalhamento: relatório, Seção 2.3. Ilustração gerada para apoio visual."}
+{"kind":"slide","id":"sl/i81cw8","slide":6,"title":"ARMAZENAMENTO","textShapes":6}
+{"kind":"textbox","id":"sh/4nup47up","slide":6,"text":"ARMAZENAMENTO","textPreview":"ARMAZENAMENTO","textChars":13,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/3ml8b2t4","slide":6,"text":"Blocos, arquivos e objetos","textPreview":"Blocos, arquivos e objetos","textChars":26,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/ils72xcj","slide":6,"bbox":[64,126,84,5]}
+{"kind":"shape","id":"sh/srup8rul","slide":6,"bbox":[70,500,1140,116]}
+{"kind":"textbox","id":"sh/rql8fmtg","slide":6,"text":"No estudo","textPreview":"No estudo","textChars":9,"textLines":1,"bbox":[96,522,150,28]}
+{"kind":"textbox","id":"sh/qpc76hcv","slide":6,"text":"ADLS Gen2 usa armazenamento de objetos com namespace hierárquico. Parquet organiza colunas; particionamento reduz a varredura das consultas.","textPreview":"ADLS Gen2 usa armazenamento de objetos com namespace hierárquico. Parquet organiza colunas; particionamento reduz a varredura das consultas.","textChars":140,"textLines":1,"bbox":[96,554,1080,48]}
+{"kind":"textbox","id":"sh/twj65sb2","slide":6,"text":"Relatório, Seção 2.4; documentação Azure e AWS","textPreview":"Relatório, Seção 2.4; documentação Azure e AWS","textChars":46,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/8vapwnuh","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"table","id":"tb/0balsn2d","slide":6,"name":"","rows":4,"cols":5,"preview":"Forma | Unidade de acesso | Uso típico | Azure | AWS","bbox":[70,180,1140,276]}
+{"kind":"notes","id":"nt/i81cw8","slide":6,"text":"Leitura de objetos pode acessar intervalos; não exige sempre ler o arquivo inteiro. A escolha depende da semântica de acesso e do sistema consumidor."}
+{"kind":"slide","id":"sl/1a3tu1","slide":7,"title":"CAMADAS DE ACESSO","textShapes":14}
+{"kind":"shape","id":"sh/ozi987y5","slide":7,"bbox":[0,0,1280,118]}
+{"kind":"textbox","id":"sh/p0rahsfq","slide":7,"text":"CAMADAS DE ACESSO","textPreview":"CAMADAS DE ACESSO","textChars":17,"textLines":1,"bbox":[58,28,480,22]}
+{"kind":"textbox","id":"sh/ql0baxgb","slide":7,"text":"Hot, Cool, Cold e Archive","textPreview":"Hot, Cool, Cold e Archive","textChars":25,"textLines":1,"bbox":[58,54,720,52]}
+{"kind":"shape","id":"sh/bmtsj2xw","slide":7,"bbox":[62,518,254,128]}
+{"kind":"textbox","id":"sh/cn2tc7y1","slide":7,"text":"HOT","textPreview":"HOT","textChars":3,"textLines":1,"bbox":[80,534,218,30]}
+{"kind":"textbox","id":"sh/dobalcfm","slide":7,"text":"online","textPreview":"online","textChars":6,"textLines":1,"bbox":[80,572,218,22]}
+{"kind":"textbox","id":"sh/6pgredgr","slide":7,"text":"sem período mínimo","textPreview":"sem período mínimo","textChars":18,"textLines":1,"bbox":[80,600,218,30]}
+{"kind":"shape","id":"sh/7qps7ihc","slide":7,"bbox":[354,518,254,128]}
+{"kind":"textbox","id":"sh/vi98ryd0","slide":7,"text":"COOL","textPreview":"COOL","textChars":4,"textLines":1,"bbox":[372,534,218,30]}
+{"kind":"textbox","id":"sh/ah0ritcf","slide":7,"text":"online","textPreview":"online","textChars":6,"textLines":1,"bbox":[372,572,218,22]}
+{"kind":"textbox","id":"sh/x4bqtovq","slide":7,"text":"30 dias","textPreview":"30 dias","textChars":7,"textLines":1,"bbox":[372,600,218,30]}
+{"kind":"shape","id":"sh/w329kjul","slide":7,"bbox":[646,518,254,128]}
+{"kind":"textbox","id":"sh/ne98nedo","slide":7,"text":"COLD","textPreview":"COLD","textChars":4,"textLines":1,"bbox":[664,534,218,30]}
+{"kind":"textbox","id":"sh/md07e9c3","slide":7,"text":"online","textPreview":"online","textChars":6,"textLines":1,"bbox":[664,572,218,22]}
+{"kind":"textbox","id":"sh/9grqpovu","slide":7,"text":"90 dias","textPreview":"90 dias","textChars":7,"textLines":1,"bbox":[664,600,218,30]}
+{"kind":"shape","id":"sh/8fipgju9","slide":7,"bbox":[938,518,254,128]}
+{"kind":"textbox","id":"sh/zap8jeds","slide":7,"text":"ARCHIVE","textPreview":"ARCHIVE","textChars":7,"textLines":1,"bbox":[956,534,218,30]}
+{"kind":"textbox","id":"sh/y9g7q9c7","slide":7,"text":"offline","textPreview":"offline","textChars":7,"textLines":1,"bbox":[956,572,218,22]}
+{"kind":"textbox","id":"sh/2lgr2pgz","slide":7,"text":"180 dias + reidratação","textPreview":"180 dias + reidratação","textChars":22,"textLines":1,"bbox":[956,600,218,30]}
+{"kind":"image","id":"im/y10ryh07","slide":7,"name":"","geometry":"rect","alt":"Progressão visual de armazenamento quente para arquivo","bbox":[0,0,1280,720]}
+{"kind":"notes","id":"nt/1a3tu1","slide":7,"text":"Período mínimo é o tempo mínimo faturável. Mover ou excluir antes do prazo pode gerar cobrança proporcional. Archive exige reidratação antes da leitura. Fonte: Microsoft, Access tiers for blob data, consultado em 10/09/2026. Ilustração gerada para apoio visual."}
+{"kind":"slide","id":"sl/kfobfq","slide":8,"title":"ARMAZENAMENTO","textShapes":13}
+{"kind":"textbox","id":"sh/hcf2tsr6","slide":8,"text":"ARMAZENAMENTO","textPreview":"ARMAZENAMENTO","textChars":13,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/u9ojid8v","slide":8,"text":"Redundância e domínio de falha","textPreview":"Redundância e domínio de falha","textChars":30,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/vaxkri9g","slide":8,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/4fqlo7qx","slide":8,"text":"LRS\nréplicas no mesmo datacenter","textPreview":"LRS | réplicas no mesmo datacenter","textChars":32,"textLines":2,"bbox":[90,210,250,112]}
+{"kind":"textbox","id":"sh/5gz2xsri","slide":8,"text":"ZRS\nzonas distintas na região","textPreview":"ZRS | zonas distintas na região","textChars":29,"textLines":2,"bbox":[390,210,250,112]}
+{"kind":"textbox","id":"sh/id83mx8r","slide":8,"text":"GRS\nregião primária + secundária","textPreview":"GRS | região primária + secundária","textChars":32,"textLines":2,"bbox":[690,210,250,112]}
+{"kind":"textbox","id":"sh/jehkv29c","slide":8,"text":"GZRS\nzonas + réplica regional","textPreview":"GZRS | zonas + réplica regional","textChars":29,"textLines":2,"bbox":[990,210,220,112]}
+{"kind":"shape","id":"sh/kjm1c3qd","slide":8,"bbox":[340,266,50,0]}
+{"kind":"shape","id":"sh/lkv2l8ry","slide":8,"bbox":[640,266,50,0]}
+{"kind":"shape","id":"sh/t0nmdcne","slide":8,"bbox":[940,266,50,0]}
+{"kind":"textbox","id":"sh/szel47m9","slide":8,"text":"Camada de acesso","textPreview":"Camada de acesso","textChars":16,"textLines":1,"bbox":[100,410,300,34]}
+{"kind":"textbox","id":"sh/7y54b25o","slide":8,"text":"Define frequência e custo de leitura","textPreview":"Define frequência e custo de leitura","textChars":36,"textLines":1,"bbox":[100,452,380,34]}
+{"kind":"textbox","id":"sh/6xw32x43","slide":8,"text":"Redundância","textPreview":"Redundância","textChars":11,"textLines":1,"bbox":[700,410,300,34]}
+{"kind":"textbox","id":"sh/h47mhwnq","slide":8,"text":"Define proteção contra falhas","textPreview":"Define proteção contra falhas","textChars":29,"textLines":1,"bbox":[700,452,380,34]}
+{"kind":"shape","id":"sh/g3yl8rm5","slide":8,"bbox":[90,548,1120,72]}
+{"kind":"textbox","id":"sh/f2p4fm5k","slide":8,"text":"Archive não aceita ZRS. O cenário misto usa duas contas com políticas diferentes.","textPreview":"Archive não aceita ZRS. O cenário misto usa duas contas com políticas diferentes.","textChars":81,"textLines":1,"bbox":[120,566,1060,34]}
+{"kind":"textbox","id":"sh/u1w36h4z","slide":8,"text":"Relatório, Seção 3.1; Microsoft, Azure Storage redundancy","textPreview":"Relatório, Seção 3.1; Microsoft, Azure Storage redundancy","textChars":57,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/ps7mlwnm","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/kfobfq","slide":8,"text":"Replicação não substitui backup. Região é localização geográfica; zona é um conjunto separado de datacenters dentro de uma região."}
+{"kind":"slide","id":"sl/47us4i","slide":9,"title":"ARQUITETURA","textShapes":10}
+{"kind":"textbox","id":"sh/4j25cn2l","slide":9,"text":"ARQUITETURA","textPreview":"ARQUITETURA","textChars":11,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/3it4ji10","slide":9,"text":"Critérios de decisão","textPreview":"Critérios de decisão","textChars":20,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/2hknadkf","slide":9,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/d8v6psj2","slide":9,"text":"REQUISITOS\nDO NEGÓCIO","textPreview":"REQUISITOS | DO NEGÓCIO","textChars":21,"textLines":2,"bbox":[500,280,280,120]}
+{"kind":"textbox","id":"sh/c725gn2h","slide":9,"text":"Disponibilidade\nserviço utilizável","textPreview":"Disponibilidade | serviço utilizável","textChars":34,"textLines":2,"bbox":[80,174,260,86]}
+{"kind":"textbox","id":"sh/r6ton21w","slide":9,"text":"Durabilidade\ndados preservados","textPreview":"Durabilidade | dados preservados","textChars":30,"textLines":2,"bbox":[940,174,260,86]}
+{"kind":"textbox","id":"sh/qlknexkr","slide":9,"text":"Latência e vazão\ntempo e volume","textPreview":"Latência e vazão | tempo e volume","textChars":31,"textLines":2,"bbox":[80,454,260,86]}
+{"kind":"textbox","id":"sh/tcrmd83y","slide":9,"text":"Segurança\nacesso, alteração e exclusão","textPreview":"Segurança | acesso, alteração e exclusão","textChars":38,"textLines":2,"bbox":[940,454,260,86]}
+{"kind":"textbox","id":"sh/sbi5432d","slide":9,"text":"Escalabilidade\npróximo limite de carga","textPreview":"Escalabilidade | próximo limite de carga","textChars":38,"textLines":2,"bbox":[510,542,260,86]}
+{"kind":"shape","id":"sh/2xsn2lsf","slide":9,"bbox":[340,217,160,123]}
+{"kind":"shape","id":"sh/3i1obq9k","slide":9,"bbox":[780,217,160,123]}
+{"kind":"shape","id":"sh/4ja54va5","slide":9,"bbox":[340,340,160,157]}
+{"kind":"shape","id":"sh/pkj6dgrq","slide":9,"bbox":[780,340,160,157]}
+{"kind":"shape","id":"sh/qlsn6lsb","slide":9,"bbox":[476,340,318,245]}
+{"kind":"textbox","id":"sh/rm1ofq9w","slide":9,"text":"Relatório, Seção 2.5; disponibilidade, desempenho e segurança","textPreview":"Relatório, Seção 2.5; disponibilidade, desempenho e segurança","textChars":61,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/cnap8vah","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/47us4i","slide":9,"text":"SLA define critérios e créditos, não ausência de falhas. RPO e RTO descrevem perda de dados e tempo de recuperação admissíveis."}
+{"kind":"slide","id":"sl/z6fe5t","slide":10,"title":"PORTFÓLIO","textShapes":13}
+{"kind":"textbox","id":"sh/ixcr614n","slide":10,"text":"PORTFÓLIO","textPreview":"PORTFÓLIO","textChars":9,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/5k3qhg3e","slide":10,"text":"Serviços de dados na Azure","textPreview":"Serviços de dados na Azure","textChars":26,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/4ju98bmt","slide":10,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/vul8bmlc","slide":10,"text":"Operacional","textPreview":"Operacional","textChars":11,"textLines":1,"bbox":[74,176,240,34]}
+{"kind":"textbox","id":"sh/utsr2h4r","slide":10,"text":"Azure SQL Database\nrelacional gerenciado","textPreview":"Azure SQL Database | relacional gerenciado","textChars":40,"textLines":2,"bbox":[74,224,310,104]}
+{"kind":"textbox","id":"sh/hw3qdw3i","slide":10,"text":"PostgreSQL / MySQL\nFlexible Server","textPreview":"PostgreSQL / MySQL | Flexible Server","textChars":34,"textLines":2,"bbox":[74,350,310,104]}
+{"kind":"textbox","id":"sh/gvu94rmx","slide":10,"text":"Cosmos DB\ndistribuído para aplicações","textPreview":"Cosmos DB | distribuído para aplicações","textChars":37,"textLines":2,"bbox":[74,476,310,104]}
+{"kind":"textbox","id":"sh/7q187m50","slide":10,"text":"Analítico","textPreview":"Analítico","textChars":9,"textLines":1,"bbox":[510,176,240,34]}
+{"kind":"textbox","id":"sh/6ps7yh4v","slide":10,"text":"Synapse Analytics\nconsulta e processamento analítico","textPreview":"Synapse Analytics | consulta e processamento analítico","textChars":52,"textLines":2,"bbox":[510,260,350,144]}
+{"kind":"textbox","id":"sh/8361svyl","slide":10,"text":"ADLS Gen2\narquivos tratados no lake","textPreview":"ADLS Gen2 | arquivos tratados no lake","textChars":35,"textLines":2,"bbox":[510,452,350,112]}
+{"kind":"shape","id":"sh/94fi10z6","slide":10,"bbox":[685,404,0,48]}
+{"kind":"shape","id":"sh/m14jq5gf","slide":10,"bbox":[930,200,260,350]}
+{"kind":"textbox","id":"sh/72x0zah0","slide":10,"text":"RECORTE DO ESTUDO","textPreview":"RECORTE DO ESTUDO","textChars":17,"textLines":1,"bbox":[962,232,200,26]}
+{"kind":"textbox","id":"sh/kfmhovy9","slide":10,"text":"Synapse serverless consulta os arquivos Parquet publicados no lake","textPreview":"Synapse serverless consulta os arquivos Parquet publicados no lake","textChars":66,"textLines":1,"bbox":[958,300,210,150]}
+{"kind":"textbox","id":"sh/l0vix0zu","slide":10,"text":"Relatório, Seção 2.5.2 e Seção 4","textPreview":"Relatório, Seção 2.5.2 e Seção 4","textChars":32,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/yd4zmlgj","slide":10,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/z6fe5t","slide":10,"text":"O roteiro exige mencionar o portfólio, mas o cenário não contrata todos os serviços. Máquinas virtuais continuam disponíveis quando a organização administra o próprio SGBD."}
+{"kind":"slide","id":"sl/cpw0rs","slide":11,"title":"CASO DE ESTUDO","textShapes":16}
+{"kind":"textbox","id":"sh/ju9k7utw","slide":11,"text":"CASO DE ESTUDO","textPreview":"CASO DE ESTUDO","textChars":14,"textLines":1,"bbox":[64,46,400,24]}
+{"kind":"textbox","id":"sh/kv210zuh","slide":11,"text":"Uma empresa de comércio eletrônico","textPreview":"Uma empresa de comércio eletrônico","textChars":34,"textLines":1,"bbox":[64,82,860,60]}
+{"kind":"textbox","id":"sh/5wb294b2","slide":11,"text":"Pedidos, pagamentos, clientes, produtos e eventos de navegação","textPreview":"Pedidos, pagamentos, clientes, produtos e eventos de navegação","textChars":62,"textLines":1,"bbox":[64,150,820,34]}
+{"kind":"textbox","id":"sh/ap0jupcf","slide":11,"text":"58,33 TB","textPreview":"58,33 TB","textChars":8,"textLines":1,"bbox":[72,250,250,62]}
+{"kind":"shape","id":"sh/vq9k3ut0","slide":11,"bbox":[72,314,54,4]}
+{"kind":"textbox","id":"sh/wri1wzul","slide":11,"text":"entrada tratada por mês","textPreview":"entrada tratada por mês","textChars":23,"textLines":1,"bbox":[72,326,250,64]}
+{"kind":"textbox","id":"sh/xsr254bq","slide":11,"text":"1,944 TB","textPreview":"1,944 TB","textChars":8,"textLines":1,"bbox":[366,250,250,62]}
+{"kind":"shape","id":"sh/m1gjqpc3","slide":11,"bbox":[366,314,54,4]}
+{"kind":"textbox","id":"sh/n2pkzado","slide":11,"text":"entrada tratada por dia","textPreview":"entrada tratada por dia","textChars":23,"textLines":1,"bbox":[366,326,250,64]}
+{"kind":"textbox","id":"sh/nutgzip0","slide":11,"text":"3,889 TB","textPreview":"3,889 TB","textChars":8,"textLines":1,"bbox":[660,250,270,62]}
+{"kind":"shape","id":"sh/mtkz6dof","slide":11,"bbox":[660,314,54,4]}
+{"kind":"textbox","id":"sh/9wby1s76","slide":11,"text":"entrada bruta estimada por dia","textPreview":"entrada bruta estimada por dia","textChars":30,"textLines":1,"bbox":[660,326,270,64]}
+{"kind":"textbox","id":"sh/8v2h8n6l","slide":11,"text":"7 dias","textPreview":"7 dias","textChars":6,"textLines":1,"bbox":[980,250,210,62]}
+{"kind":"shape","id":"sh/vydg3ipw","slide":11,"bbox":[980,314,54,4]}
+{"kind":"textbox","id":"sh/ax4zador","slide":11,"text":"retenção da Bronze","textPreview":"retenção da Bronze","textChars":18,"textLines":1,"bbox":[980,326,210,64]}
+{"kind":"shape","id":"sh/x0vy5s72","slide":11,"bbox":[70,486,1140,112]}
+{"kind":"textbox","id":"sh/wzmhcn6h","slide":11,"text":"Janela diária","textPreview":"Janela diária","textChars":13,"textLines":1,"bbox":[96,510,190,28]}
+{"kind":"textbox","id":"sh/r29gryps","slide":11,"text":"1,5 h de ingestão  +  6 h de transformação  +  0,5 h de validação e margem","textPreview":"1,5 h de ingestão  +  6 h de transformação  +  0,5 h de validação e margem","textChars":74,"textLines":1,"bbox":[96,550,1080,36]}
+{"kind":"textbox","id":"sh/q10fyt87","slide":11,"text":"Hipóteses de consumo. O fator bruto 2× não foi medido.","textPreview":"Hipóteses de consumo. O fator bruto 2× não foi medido.","textChars":54,"textLines":1,"bbox":[72,652,760,24]}
+{"kind":"textbox","id":"sh/uh8j618v","slide":11,"text":"Relatório, Seção 4.1","textPreview":"Relatório, Seção 4.1","textChars":20,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/fihkz69g","slide":11,"text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/cpw0rs","slide":11,"text":"A fonte disponibiliza exportações incrementais por HTTPS. Custos de extração fora da Azure e conectividade híbrida não entram no subtotal."}
+{"kind":"slide","id":"sl/251j6r","slide":12,"title":"ARQUITETURA","textShapes":14}
+{"kind":"textbox","id":"sh/032xwfmd","slide":12,"text":"ARQUITETURA","textPreview":"ARQUITETURA","textChars":11,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/z2tw3als","slide":12,"text":"Fluxo de dados de ponta a ponta","textPreview":"Fluxo de dados de ponta a ponta","textChars":31,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/e1kfu547","slide":12,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/9svy943u","slide":12,"text":"FONTES\nexportações incrementais","textPreview":"FONTES | exportações incrementais","textChars":31,"textLines":2,"bbox":[58,212,170,88]}
+{"kind":"textbox","id":"sh/ormx0zmp","slide":12,"text":"ADF\norquestração + lote","textPreview":"ADF | orquestração + lote","textChars":23,"textLines":2,"bbox":[260,212,170,88]}
+{"kind":"textbox","id":"sh/nqtg7ul4","slide":12,"text":"BRONZE\nimutável + auditoria","textPreview":"BRONZE | imutável + auditoria","textChars":27,"textLines":2,"bbox":[462,212,170,88]}
+{"kind":"textbox","id":"sh/m5kfyp4j","slide":12,"text":"SILVER\nqualidade + reconciliação","textPreview":"SILVER | qualidade + reconciliação","textChars":32,"textLines":2,"bbox":[664,212,184,88]}
+{"kind":"textbox","id":"sh/pwrex0nq","slide":12,"text":"GOLD\nproduto certificado","textPreview":"GOLD | produto certificado","textChars":24,"textLines":2,"bbox":[880,212,160,88]}
+{"kind":"textbox","id":"sh/4vixovm5","slide":12,"text":"SYNAPSE + BI\nconsulta e consumo","textPreview":"SYNAPSE + BI | consulta e consumo","textChars":31,"textLines":2,"bbox":[1072,212,160,88]}
+{"kind":"shape","id":"sh/ip4je9wz","slide":12,"bbox":[228,256,32,0]}
+{"kind":"shape","id":"sh/3qd07edk","slide":12,"bbox":[430,256,32,0]}
+{"kind":"shape","id":"sh/4rm1gje5","slide":12,"bbox":[632,256,32,0]}
+{"kind":"shape","id":"sh/5cvi9ovq","slide":12,"bbox":[848,256,32,0]}
+{"kind":"shape","id":"sh/qdoji9wv","slide":12,"bbox":[1040,256,32,0]}
+{"kind":"textbox","id":"sh/rex0bedg","slide":12,"text":"QUARENTENA\nregra, lote, causa e evidência","textPreview":"QUARENTENA | regra, lote, causa e evidência","textChars":41,"textLines":2,"bbox":[622,408,270,88]}
+{"kind":"textbox","id":"sh/cf61kje1","slide":12,"text":"CORREÇÃO E REPROCESSAMENTO\nnova execução a partir da Bronze","textPreview":"CORREÇÃO E REPROCESSAMENTO | nova execução a partir da Bronze","textChars":59,"textLines":2,"bbox":[326,408,260,88]}
+{"kind":"shape","id":"sh/dgf2dovm","slide":12,"bbox":[756,300,1,108]}
+{"kind":"shape","id":"sh/ehojmtw7","slide":12,"bbox":[586,452,36,0]}
+{"kind":"shape","id":"sh/zixkfyds","slide":12,"bbox":[456,300,91,108]}
+{"kind":"textbox","id":"sh/bmh03ytk","slide":12,"text":"Controles transversais","textPreview":"Controles transversais","textChars":22,"textLines":1,"bbox":[78,562,260,28]}
+{"kind":"textbox","id":"sh/al8zatsf","slide":12,"text":"Catálogo e linhagem   •   proprietário e classificação   •   identidade e criptografia   •   logs, SLA, alertas e custo","textPreview":"Catálogo e linhagem   •   proprietário e classificação   •   identidade e criptografia   •   logs, SLA, alertas e custo","textChars":119,"textLines":1,"bbox":[78,600,1120,34]}
+{"kind":"textbox","id":"sh/xozi58bq","slide":12,"text":"Relatório, Figura 1 e Seção 4.2","textPreview":"Relatório, Figura 1 e Seção 4.2","textChars":31,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/wnqhc3a5","slide":12,"text":"12","textPreview":"12","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/251j6r","slide":12,"text":"A escrita na Bronze deve ser idempotente. A promoção para Silver exige evidências de qualidade. A publicação Gold é atômica e preserva a versão anterior."}
+{"kind":"slide","id":"sl/vypmjx","slide":13,"title":"RESPONSABILIDADES","textShapes":11}
+{"kind":"textbox","id":"sh/6doz29kf","slide":13,"text":"RESPONSABILIDADES","textPreview":"RESPONSABILIDADES","textChars":17,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/tgfyxoj6","slide":13,"text":"Data Factory e Databricks","textPreview":"Data Factory e Databricks","textChars":25,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/sf6h4j2l","slide":13,"bbox":[64,126,84,5]}
+{"kind":"shape","id":"sh/fihgzy1c","slide":13,"bbox":[64,170,516,420]}
+{"kind":"textbox","id":"sh/ehoz6t0r","slide":13,"text":"DATA FACTORY","textPreview":"DATA FACTORY","textChars":12,"textLines":1,"bbox":[94,198,300,38]}
+{"kind":"textbox","id":"sh/1kzi1oj2","slide":13,"text":"Orquestra o fluxo completo","textPreview":"Orquestra o fluxo completo","textChars":26,"textLines":1,"bbox":[94,244,410,34]}
+{"kind":"textbox","id":"sh/gjqh8jix","slide":13,"text":"• agenda o lote e copia os dados\n• valida dependências e tentativas\n• aciona o motor de transformação\n• acompanha status, contagens e manifesto\n• libera a publicação após aprovação","textPreview":"• agenda o lote e copia os dados | • valida dependências e tentativas | • aciona o motor de transformação | • acompanha status, contagens...","textChars":180,"textLines":5,"bbox":[94,304,420,220]}
+{"kind":"shape","id":"sh/3mh03y18","slide":13,"bbox":[700,170,516,420]}
+{"kind":"textbox","id":"sh/2l8zat0n","slide":13,"text":"DATABRICKS","textPreview":"DATABRICKS","textChars":10,"textLines":1,"bbox":[730,198,300,38]}
+{"kind":"textbox","id":"sh/g7epkryx","slide":13,"text":"Executa a transformação distribuída","textPreview":"Executa a transformação distribuída","textChars":35,"textLines":1,"bbox":[730,244,420,34]}
+{"kind":"textbox","id":"sh/h87qdwfi","slide":13,"text":"• recebe parâmetros do ADF\n• limpa, deduplica e relaciona entidades\n• aplica regras de qualidade e negócio\n• grava resultados versionados\n• retorna status e evidências do lote","textPreview":"• recebe parâmetros do ADF | • limpa, deduplica e relaciona entidades | • aplica regras de qualidade e negócio | • grava resultados versi...","textChars":175,"textLines":5,"bbox":[730,304,420,220]}
+{"kind":"textbox","id":"sh/u5w7ihgr","slide":13,"text":"Uma orquestração principal no ADF. Sem segundo agendamento concorrente.","textPreview":"Uma orquestração principal no ADF. Sem segundo agendamento concorrente.","textChars":71,"textLines":1,"bbox":[180,630,920,30]}
+{"kind":"textbox","id":"sh/f658bmhc","slide":13,"text":"Relatório, Seção 4.3; Microsoft, Databricks Notebook activity","textPreview":"Relatório, Seção 4.3; Microsoft, Databricks Notebook activity","textChars":61,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/4vy9oryt","slide":13,"text":"13","textPreview":"13","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/vypmjx","slide":13,"text":"No cenário clássico, o estudo usa uma atividade Databricks Notebook com computação de job e um ponto de entrada versionado."}
+{"kind":"slide","id":"sl/o5aau8","slide":14,"title":"QUALIDADE NA SILVER","textShapes":12}
+{"kind":"textbox","id":"sh/nqd4b25o","slide":14,"text":"QUALIDADE NA SILVER","textPreview":"QUALIDADE NA SILVER","textChars":19,"textLines":1,"bbox":[64,42,420,24]}
+{"kind":"textbox","id":"sh/orm54769","slide":14,"text":"A promoção exige evidências","textPreview":"A promoção exige evidências","textChars":27,"textLines":1,"bbox":[64,76,720,52]}
+{"kind":"textbox","id":"sh/9svmdcne","slide":14,"text":"1. CONTRATO\nesquema, tipos e evolução","textPreview":"1. CONTRATO | esquema, tipos e evolução","textChars":37,"textLines":2,"bbox":[54,196,205,96]}
+{"kind":"textbox","id":"sh/elk3yxor","slide":14,"text":"2. QUALIDADE\ncompletude, validade e unicidade","textPreview":"2. QUALIDADE | completude, validade e unicidade","textChars":45,"textLines":2,"bbox":[287,196,205,96]}
+{"kind":"textbox","id":"sh/zmd4725c","slide":14,"text":"3. TRATAMENTO\npadronizar, deduplicar e proteger","textPreview":"3. TRATAMENTO | padronizar, deduplicar e proteger","textChars":47,"textLines":2,"bbox":[520,196,205,96]}
+{"kind":"textbox","id":"sh/0nm5076x","slide":14,"text":"4. RECONCILIAÇÃO\ncontagens, chaves e somas","textPreview":"4. RECONCILIAÇÃO | contagens, chaves e somas","textChars":42,"textLines":2,"bbox":[753,196,205,96]}
+{"kind":"textbox","id":"sh/1ovm9sni","slide":14,"text":"GATE\ncríticos = 100%\ndemais dentro do limite","textPreview":"GATE | críticos = 100% | demais dentro do limite","textChars":44,"textLines":3,"bbox":[986,196,205,96]}
+{"kind":"shape","id":"sh/qxk3udov","slide":14,"bbox":[259,244,28,0]}
+{"kind":"shape","id":"sh/ryt43i5g","slide":14,"bbox":[492,244,28,0]}
+{"kind":"shape","id":"sh/zehgb6ho","slide":14,"bbox":[725,244,28,0]}
+{"kind":"shape","id":"sh/ed8zi1g3","slide":14,"bbox":[958,244,28,0]}
+{"kind":"textbox","id":"sh/1gjydgze","slide":14,"text":"SIM\nSilver versionada e reutilizável","textPreview":"SIM | Silver versionada e reutilizável","textChars":36,"textLines":2,"bbox":[750,405,350,96]}
+{"kind":"textbox","id":"sh/0fqhkbyt","slide":14,"text":"NÃO\nquarentena com regra, lote e causa","textPreview":"NÃO | quarentena com regra, lote e causa","textChars":38,"textLines":2,"bbox":[180,405,350,96]}
+{"kind":"shape","id":"sh/ni1gf6hk","slide":14,"bbox":[925,292,163.5,113]}
+{"kind":"shape","id":"sh/mhszmlgz","slide":14,"bbox":[355,292,733.5,113]}
+{"kind":"textbox","id":"sh/9kjyhgzq","slide":14,"text":"Correção gera nova execução; a evidência original permanece","textPreview":"Correção gera nova execução; a evidência original permanece","textChars":59,"textLines":1,"bbox":[170,570,940,40]}
+{"kind":"textbox","id":"sh/ojahoby5","slide":14,"text":"Relatório, Seção 4.2","textPreview":"Relatório, Seção 4.2","textChars":20,"textLines":1,"bbox":[64,676,320,18]}
+{"kind":"textbox","id":"sh/3mxg3mhg","slide":14,"text":"14","textPreview":"14","textChars":2,"textLines":1,"bbox":[1160,674,52,20]}
+{"kind":"notes","id":"nt/o5aau8","slide":14,"text":"Dimensões não críticas: atualidade e integridade referencial usam limites definidos pelo proprietário do dado. Falhas não devem ser descartadas silenciosamente."}
+{"kind":"slide","id":"sl/jk2sw2","slide":15,"title":"COMPARAÇÃO","textShapes":5}
+{"kind":"textbox","id":"sh/dgj6d0r6","slide":15,"text":"COMPARAÇÃO","textPreview":"COMPARAÇÃO","textChars":10,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/qts72l8v","slide":15,"text":"Duas alternativas, mesmo resultado","textPreview":"Duas alternativas, mesmo resultado","textChars":34,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/ru1obq9g","slide":15,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/5sj69gra","slide":15,"text":"A comparação controla dados, qualidade, carga e janela. Desempenho equivalente ainda precisa de benchmark.","textPreview":"A comparação controla dados, qualidade, carga e janela. Desempenho equivalente ainda precisa de benchmark.","textChars":106,"textLines":1,"bbox":[100,594,1080,50]}
+{"kind":"textbox","id":"sh/ip87y18j","slide":15,"text":"Relatório, Seção 4.5","textPreview":"Relatório, Seção 4.5","textChars":20,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/3qho7694","slide":15,"text":"15","textPreview":"15","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"table","id":"tb/x4rupwru","slide":15,"name":"","rows":7,"cols":3,"preview":"Etapa | ADF + Mapping Data Flows | ADF + Databricks","bbox":[100,168,1080,390]}
+{"kind":"notes","id":"nt/jk2sw2","slide":15,"text":"Mapping Data Flows também usa Spark. Interface visual e código distribuído diferem na operação, mas não garantem desempenho igual."}
+{"kind":"slide","id":"sl/sg5fa3","slide":16,"title":"DIMENSIONAMENTO","textShapes":14}
+{"kind":"textbox","id":"sh/lonql0f2","slide":16,"text":"DIMENSIONAMENTO","textPreview":"DIMENSIONAMENTO","textChars":15,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/ylw7qlwb","slide":16,"text":"Janela diária e capacidade","textPreview":"Janela diária e capacidade","textChars":26,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/jm58jqxw","slide":16,"bbox":[64,126,84,5]}
+{"kind":"shape","id":"sh/wjepobel","slide":16,"bbox":[92,212,204.38,92]}
+{"kind":"shape","id":"sh/xknqhgfq","slide":16,"bbox":[296.38,212,817.5,92]}
+{"kind":"shape","id":"sh/ahc7mlwf","slide":16,"bbox":[1113.87,212,68.13,92]}
+{"kind":"textbox","id":"sh/bi58fqx0","slide":16,"text":"INGESTÃO\n1,5 h","textPreview":"INGESTÃO | 1,5 h","textChars":14,"textLines":2,"bbox":[92,230,204.38,56]}
+{"kind":"textbox","id":"sh/gfy90fep","slide":16,"text":"TRANSFORMAÇÃO\n6 h","textPreview":"TRANSFORMAÇÃO | 6 h","textChars":17,"textLines":2,"bbox":[296.38,230,817.5,56]}
+{"kind":"textbox","id":"sh/hg7qtkva","slide":16,"text":"VALIDAÇÃO\n0,5 h","textPreview":"VALIDAÇÃO | 0,5 h","textChars":15,"textLines":2,"bbox":[1113.87,230,68.13,56]}
+{"kind":"textbox","id":"sh/twn2hc3q","slide":16,"text":"720,16 MB/s","textPreview":"720,16 MB/s","textChars":11,"textLines":1,"bbox":[118,380,300,62]}
+{"kind":"shape","id":"sh/svel8725","slide":16,"bbox":[118,444,54,4]}
+{"kind":"textbox","id":"sh/7u5kf2lk","slide":16,"text":"vazão exigida na cópia","textPreview":"vazão exigida na cópia","textChars":22,"textLines":1,"bbox":[118,456,300,64]}
+{"kind":"textbox","id":"sh/6tw36xkz","slide":16,"text":"187,87 MB/s","textPreview":"187,87 MB/s","textChars":11,"textLines":1,"bbox":[490,380,340,62]}
+{"kind":"shape","id":"sh/5s32ds3e","slide":16,"bbox":[490,444,54,4]}
+{"kind":"textbox","id":"sh/k7ul4n2t","slide":16,"text":"vazão média de transformação","textPreview":"vazão média de transformação","textChars":28,"textLines":1,"bbox":[490,456,340,64]}
+{"kind":"textbox","id":"sh/j6lkbilo","slide":16,"text":"80 vCores","textPreview":"80 vCores","textChars":9,"textLines":1,"bbox":[880,380,300,62]}
+{"kind":"shape","id":"sh/i5c32d43","slide":16,"bbox":[880,444,54,4]}
+{"kind":"textbox","id":"sh/po7mpw3y","slide":16,"text":"MDF: 64 workers + 16 driver","textPreview":"MDF: 64 workers + 16 driver","textChars":27,"textLines":1,"bbox":[880,456,300,64]}
+{"kind":"textbox","id":"sh/43ylgr2d","slide":16,"text":"Databricks: 8 workers + 1 driver DS13 v2. A configuração precisa ser testada com o lote real.","textPreview":"Databricks: 8 workers + 1 driver DS13 v2. A configuração precisa ser testada com o lote real.","textChars":93,"textLines":1,"bbox":[120,590,1040,42]}
+{"kind":"textbox","id":"sh/ojqx8zel","slide":16,"text":"Relatório, Seção 4.6; durações hipotéticas","textPreview":"Relatório, Seção 4.6; durações hipotéticas","textChars":42,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/9kze1kf6","slide":16,"text":"16","textPreview":"16","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/sg5fa3","slide":16,"text":"As seis horas incluem quinze minutos de inicialização. Mesmo número de núcleos não comprova desempenho equivalente."}
+{"kind":"slide","id":"sl/m6qkls","slide":17,"title":"CUSTOS MENSAIS","textShapes":8}
+{"kind":"textbox","id":"sh/sbe103ux","slide":17,"text":"CUSTOS MENSAIS","textPreview":"CUSTOS MENSAIS","textChars":14,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/ra5krydc","slide":17,"text":"Políticas de armazenamento","textPreview":"Políticas de armazenamento","textChars":26,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/q9wjytc7","slide":17,"bbox":[64,126,84,5]}
+{"kind":"shape","id":"sh/0fe14nu9","slide":17,"bbox":[900,188,302,178]}
+{"kind":"textbox","id":"sh/fe5kvido","slide":17,"text":"CENÁRIO B","textPreview":"CENÁRIO B","textChars":9,"textLines":1,"bbox":[930,214,240,24]}
+{"kind":"textbox","id":"sh/edwj2dc3","slide":17,"text":"US$ 26.247,05","textPreview":"US$ 26.247,05","textChars":13,"textLines":1,"bbox":[930,258,240,46]}
+{"kind":"textbox","id":"sh/p4721svq","slide":17,"text":"equilibra acesso online e ciclo de vida","textPreview":"equilibra acesso online e ciclo de vida","textChars":39,"textLines":1,"bbox":[930,316,240,42]}
+{"kind":"textbox","id":"sh/o3y18nu5","slide":17,"text":"C exige reidratação e não entrega acesso imediato equivalente.","textPreview":"C exige reidratação e não entrega acesso imediato equivalente.","textChars":62,"textLines":1,"bbox":[900,416,302,92]}
+{"kind":"textbox","id":"sh/2tkra9sv","slide":17,"text":"Azure Retail Prices API, East US, USD, 10/09/2026","textPreview":"Azure Retail Prices API, East US, USD, 10/09/2026","textChars":49,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/nutsjetg","slide":17,"text":"17","textPreview":"17","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"chart","id":"ch/p4ja5k7i","slide":17,"name":"","chartType":"bar","bbox":[72,170,790,420]}
+{"kind":"notes","id":"nt/m6qkls","slide":17,"text":"Valores incluem armazenamento, operações, consultas SQL e saída de resultados. Consumos são hipóteses. Cenário B inclui recuperação Cold e cópia entre contas."}
+{"kind":"slide","id":"sl/etxmsv","slide":18,"title":"MEMÓRIA DE CÁLCULO","textShapes":5}
+{"kind":"textbox","id":"sh/r6hkry98","slide":18,"text":"MEMÓRIA DE CÁLCULO","textPreview":"MEMÓRIA DE CÁLCULO","textChars":18,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/srq103qt","slide":18,"text":"Como o cenário B chega a US$ 26.247,05","textPreview":"Como o cenário B chega a US$ 26.247,05","textChars":38,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/dsz2t87e","slide":18,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/fuhkvipk","slide":18,"text":"A transferência entre contas é interna ao desenho: da conta com Cold ZRS para a conta Hot ZRS usada na consulta.","textPreview":"A transferência entre contas é interna ao desenho: da conta com Cold ZRS para a conta Hot ZRS usada na consulta.","textChars":112,"textLines":1,"bbox":[78,614,1120,42]}
+{"kind":"textbox","id":"sh/0vql4nqp","slide":18,"text":"Relatório, Seções 5.1 a 5.3","textPreview":"Relatório, Seções 5.1 a 5.3","textChars":27,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/1wz2xs7a","slide":18,"text":"18","textPreview":"18","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"table","id":"tb/nm1wzy5g","slide":18,"name":"","rows":8,"cols":3,"preview":"Parcela | USD/mês | O que gera a cobrança","bbox":[70,158,1140,432]}
+{"kind":"notes","id":"nt/etxmsv","slide":18,"text":"A tarifa de SQL vem do medidor Standard Data Processed do Azure Synapse Analytics Serverless SQL Pool: US$ 5/TB na coleta de 10/09/2026."}
+{"kind":"slide","id":"sl/poxxs3","slide":19,"title":"CUSTOS MENSAIS","textShapes":15}
+{"kind":"textbox","id":"sh/76p4325o","slide":19,"text":"CUSTOS MENSAIS","textPreview":"CUSTOS MENSAIS","textChars":14,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/8ry5w7m9","slide":19,"text":"Cobrança do processamento","textPreview":"Cobrança do processamento","textChars":25,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/9s7m5cnu","slide":19,"bbox":[64,126,84,5]}
+{"kind":"shape","id":"sh/y1wnqx47","slide":19,"bbox":[66,170,548,400]}
+{"kind":"textbox","id":"sh/z254z25s","slide":19,"text":"MAPPING DATA FLOWS","textPreview":"MAPPING DATA FLOWS","textChars":18,"textLines":1,"bbox":[98,198,450,28]}
+{"kind":"textbox","id":"sh/k3e5s7md","slide":19,"text":"80 vCores × 6 h × 30 dias","textPreview":"80 vCores × 6 h × 30 dias","textChars":25,"textLines":1,"bbox":[98,252,450,36]}
+{"kind":"textbox","id":"sh/l4nm1cny","slide":19,"text":"× US$ 0,27325 por vCore-h","textPreview":"× US$ 0,27325 por vCore-h","textChars":25,"textLines":1,"bbox":[98,300,450,32]}
+{"kind":"textbox","id":"sh/ix0n2h4b","slide":19,"text":"US$ 3.934,80 / mês","textPreview":"US$ 3.934,80 / mês","textChars":18,"textLines":1,"bbox":[98,372,450,50]}
+{"kind":"textbox","id":"sh/jy94bm5w","slide":19,"text":"Ajuste em aberto: discos e Blob internos não medidos (D_MDF)","textPreview":"Ajuste em aberto: discos e Blob internos não medidos (D_MDF)","textChars":60,"textLines":1,"bbox":[98,470,450,60]}
+{"kind":"shape","id":"sh/bito761k","slide":19,"bbox":[666,170,548,400]}
+{"kind":"textbox","id":"sh/ahk7e1kz","slide":19,"text":"DATABRICKS JOBS PREMIUM","textPreview":"DATABRICKS JOBS PREMIUM","textChars":23,"textLines":1,"bbox":[698,198,450,28]}
+{"kind":"textbox","id":"sh/xkb69gja","slide":19,"text":"9 nós × 6 h × 30 dias","textPreview":"9 nós × 6 h × 30 dias","textChars":21,"textLines":1,"bbox":[698,252,450,36]}
+{"kind":"textbox","id":"sh/wj2pgbi5","slide":19,"text":"× (US$ 0,741 VM-h + 2 DBU × US$ 0,30)","textPreview":"× (US$ 0,741 VM-h + 2 DBU × US$ 0,30)","textChars":37,"textLines":1,"bbox":[698,300,450,54]}
+{"kind":"textbox","id":"sh/jmtobq1g","slide":19,"text":"US$ 2.172,42 / mês","textPreview":"US$ 2.172,42 / mês","textChars":18,"textLines":1,"bbox":[698,372,450,50]}
+{"kind":"textbox","id":"sh/ylk7il0v","slide":19,"text":"Somar discos, atividade externa e armazenamento interno (D_DB)","textPreview":"Somar discos, atividade externa e armazenamento interno (D_DB)","textChars":62,"textLines":1,"bbox":[698,470,450,60]}
+{"kind":"textbox","id":"sh/l8v6dgjm","slide":19,"text":"Ingestão, armazenamento e consultas aparecem em parcelas separadas.","textPreview":"Ingestão, armazenamento e consultas aparecem em parcelas separadas.","textChars":67,"textLines":1,"bbox":[160,612,960,36]}
+{"kind":"textbox","id":"sh/knmpkvi1","slide":19,"text":"Relatório, Seção 5.4; Azure Retail Prices API","textPreview":"Relatório, Seção 5.4; Azure Retail Prices API","textChars":45,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/7ad8fq1s","slide":19,"text":"19","textPreview":"19","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/poxxs3","slide":19,"text":"DBUs cobrem a plataforma Databricks e não incluem as VMs. O preço de VM é Linux por consumo, sem Spot ou reserva."}
+{"kind":"slide","id":"sl/ehmdj6","slide":20,"title":"RESULTADO CENTRAL","textShapes":10}
+{"kind":"textbox","id":"sh/ap4f650v","slide":20,"text":"RESULTADO CENTRAL","textPreview":"RESULTADO CENTRAL","textChars":17,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/xsfyhkj6","slide":20,"text":"Comparação mensal do fluxo completo","textPreview":"Comparação mensal do fluxo completo","textChars":35,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/crmx8fi1","slide":20,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/2l4f25kj","slide":20,"text":"US$ 31.952,64","textPreview":"US$ 31.952,64","textChars":13,"textLines":1,"bbox":[930,206,270,46]}
+{"kind":"textbox","id":"sh/povyd0ja","slide":20,"text":"ADF + MDF","textPreview":"ADF + MDF","textChars":9,"textLines":1,"bbox":[930,252,270,28]}
+{"kind":"textbox","id":"sh/onmx4v2p","slide":20,"text":"US$ 30.378,48","textPreview":"US$ 30.378,48","textChars":13,"textLines":1,"bbox":[930,340,270,46]}
+{"kind":"textbox","id":"sh/7ixgnu1o","slide":20,"text":"ADF + Databricks","textPreview":"ADF + Databricks","textChars":16,"textLines":1,"bbox":[930,386,270,28]}
+{"kind":"shape","id":"sh/6hozep03","slide":20,"bbox":[928,468,276,94]}
+{"kind":"textbox","id":"sh/knu9wvet","slide":20,"text":"+ D_MDF / + D_DB","textPreview":"+ D_MDF / + D_DB","textChars":16,"textLines":1,"bbox":[946,488,240,28]}
+{"kind":"textbox","id":"sh/lo3ap0fe","slide":20,"text":"ajustes auxiliares ainda não medidos","textPreview":"ajustes auxiliares ainda não medidos","textChars":36,"textLines":1,"bbox":[946,522,240,30]}
+{"kind":"textbox","id":"sh/ylcrulwn","slide":20,"text":"Relatório, Seção 5.5; subtotais condicionais","textPreview":"Relatório, Seção 5.5; subtotais condicionais","textChars":44,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/jmlsnqx8","slide":20,"text":"20","textPreview":"20","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"chart","id":"ch/rel4netg","slide":20,"name":"","chartType":"bar","bbox":[90,170,790,420]}
+{"kind":"notes","id":"nt/ehmdj6","slide":20,"text":"Os dois subtotais usam o cenário B de armazenamento e consulta. Rede privada, suporte, equipe, BI, tributos e extração nas fontes permanecem fora da conta."}
+{"kind":"slide","id":"sl/u6wp7e","slide":21,"title":"CARGA INICIAL","textShapes":11}
+{"kind":"textbox","id":"sh/m9w72lcf","slide":21,"text":"CARGA INICIAL","textPreview":"CARGA INICIAL","textChars":13,"textLines":1,"bbox":[64,44,380,24]}
+{"kind":"textbox","id":"sh/9c7qd0b6","slide":21,"text":"Migração inicial é outro projeto","textPreview":"Migração inicial é outro projeto","textChars":32,"textLines":1,"bbox":[64,78,760,56]}
+{"kind":"textbox","id":"sh/8byp4vul","slide":21,"text":"7 PB","textPreview":"7 PB","textChars":4,"textLines":1,"bbox":[74,196,300,62]}
+{"kind":"shape","id":"sh/z6587qt4","slide":21,"bbox":[74,260,54,4]}
+{"kind":"textbox","id":"sh/y5w7ylcj","slide":21,"text":"dados brutos para gerar 3,5 PB tratados","textPreview":"dados brutos para gerar 3,5 PB tratados","textChars":39,"textLines":1,"bbox":[74,272,300,64]}
+{"kind":"textbox","id":"sh/l8nq9gbu","slide":21,"text":"1.800","textPreview":"1.800","textChars":5,"textLines":1,"bbox":[408,196,260,62]}
+{"kind":"shape","id":"sh/07ep0vup","slide":21,"bbox":[408,260,54,4]}
+{"kind":"textbox","id":"sh/j2983at8","slide":21,"text":"lotes diários equivalentes","textPreview":"lotes diários equivalentes","textChars":26,"textLines":1,"bbox":[408,272,260,64]}
+{"kind":"textbox","id":"sh/i1gra5cn","slide":21,"text":"10.800 h","textPreview":"10.800 h","textChars":8,"textLines":1,"bbox":[720,196,320,62]}
+{"kind":"shape","id":"sh/0rm5g7y1","slide":21,"bbox":[720,260,54,4]}
+{"kind":"textbox","id":"sh/lcvmpcfm","slide":21,"text":"trabalho acumulado de transformação","textPreview":"trabalho acumulado de transformação","textChars":35,"textLines":1,"bbox":[720,272,320,64]}
+{"kind":"textbox","id":"sh/zqd4n2hg","slide":21,"text":"Extrapolação da mesma configuração. Não representa prazo de migração nem orçamento fechado.","textPreview":"Extrapolação da mesma configuração. Não representa prazo de migração nem orçamento fechado.","textChars":91,"textLines":1,"bbox":[890,432,300,118]}
+{"kind":"textbox","id":"sh/cn25cny5","slide":21,"text":"Relatório, Seção 6.1","textPreview":"Relatório, Seção 6.1","textChars":20,"textLines":1,"bbox":[64,676,300,18]}
+{"kind":"textbox","id":"sh/dobmlszq","slide":21,"text":"21","textPreview":"21","textChars":2,"textLines":1,"bbox":[1160,674,52,20]}
+{"kind":"chart","id":"ch/6xof21cv","slide":21,"name":"","chartType":"bar","bbox":[130,390,720,230]}
+{"kind":"notes","id":"nt/u6wp7e","slide":21,"text":"Adicionar armazenamento durante a migração, implantação, auxiliares e custo de extração nas fontes. Horas acumuladas não são prazo quando existe paralelismo."}
+{"kind":"slide","id":"sl/k5gr7e","slide":22,"title":"RISCO E INCERTEZA","textShapes":5}
+{"kind":"textbox","id":"sh/t43y1gzu","slide":22,"text":"RISCO E INCERTEZA","textPreview":"RISCO E INCERTEZA","textChars":17,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/61cz61gj","slide":22,"text":"Sensibilidade do custo mensal","textPreview":"Sensibilidade do custo mensal","textChars":29,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/72lgz6h4","slide":22,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/h8ny5gz6","slide":22,"text":"O pico sustentado de 3× ultrapassa a janela sob a hipótese linear.","textPreview":"O pico sustentado de 3× ultrapassa a janela sob a hipótese linear.","textChars":66,"textLines":1,"bbox":[180,614,920,34]}
+{"kind":"textbox","id":"sh/u5czalgf","slide":22,"text":"Modelo reproduzível em pesquisa/modelo_fluxo.py","textPreview":"Modelo reproduzível em pesquisa/modelo_fluxo.py","textChars":47,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/f6lg3qh0","slide":22,"text":"22","textPreview":"22","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"chart","id":"ch/0nid0bap","slide":22,"name":"","chartType":"bar","bbox":[64,164,1150,430]}
+{"kind":"notes","id":"nt/k5gr7e","slide":22,"text":"Todos os valores ainda recebem D_MDF ou D_DB. A sensibilidade varia uma hipótese por vez, mantendo o acervo permanente constante quando indicado."}
+{"kind":"slide","id":"sl/iptol2","slide":23,"title":"LIMITES DA COMPARAÇÃO","textShapes":13}
+{"kind":"textbox","id":"sh/oz2dkba1","slide":23,"text":"LIMITES DA COMPARAÇÃO","textPreview":"LIMITES DA COMPARAÇÃO","textChars":21,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/nytwr69g","slide":23,"text":"Contraponto com infraestrutura própria","textPreview":"Contraponto com infraestrutura própria","textChars":38,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/2d0vi1sv","slide":23,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/1crepwra","slide":23,"text":"10 nós","textPreview":"10 nós","textChars":6,"textLines":1,"bbox":[86,194,290,62]}
+{"kind":"shape","id":"sh/0bidgrap","slide":23,"bbox":[86,258,54,4]}
+{"kind":"textbox","id":"sh/fa9wnm9k","slide":23,"text":"configuração 8+2 entre domínios de falha","textPreview":"configuração 8+2 entre domínios de falha","textChars":40,"textLines":1,"bbox":[86,270,290,64]}
+{"kind":"textbox","id":"sh/e90vehsz","slide":23,"text":"US$ 529.542","textPreview":"US$ 529.542","textChars":11,"textLines":1,"bbox":[430,194,330,62]}
+{"kind":"shape","id":"sh/l8ve10ru","slide":23,"bbox":[430,258,54,4]}
+{"kind":"textbox","id":"sh/k7mxsva9","slide":23,"text":"aquisição estimada de hardware","textPreview":"aquisição estimada de hardware","textChars":30,"textLines":1,"bbox":[430,270,330,64]}
+{"kind":"textbox","id":"sh/qhwne9cf","slide":23,"text":"20,2 meses","textPreview":"20,2 meses","textChars":10,"textLines":1,"bbox":[830,194,310,62]}
+{"kind":"shape","id":"sh/ri5o7et0","slide":23,"bbox":[830,258,54,4]}
+{"kind":"textbox","id":"sh/sje5gjul","slide":23,"text":"razão simples para o subtotal B","textPreview":"razão simples para o subtotal B","textChars":31,"textLines":1,"bbox":[830,270,310,64]}
+{"kind":"shape","id":"sh/dkn694b6","slide":23,"bbox":[82,412,1118,146]}
+{"kind":"textbox","id":"sh/idwnapc3","slide":23,"text":"A razão de 20,2 meses não é ponto de equilíbrio econômico","textPreview":"A razão de 20,2 meses não é ponto de equilíbrio econômico","textChars":57,"textLines":1,"bbox":[112,436,1058,34]}
+{"kind":"textbox","id":"sh/3e5o3uto","slide":23,"text":"Faltam operação, energia, rede, recuperação, equivalência de desempenho e proteção comparável a ZRS.","textPreview":"Faltam operação, energia, rede, recuperação, equivalência de desempenho e proteção comparável a ZRS.","textChars":100,"textLines":1,"bbox":[112,486,1058,50]}
+{"kind":"textbox","id":"sh/4fe5czu9","slide":23,"text":"Um único sítio continua exposto a falha local.","textPreview":"Um único sítio continua exposto a falha local.","textChars":46,"textLines":1,"bbox":[240,600,800,34]}
+{"kind":"textbox","id":"sh/5gn654bu","slide":23,"text":"Relatório, Seção 6.3; comparação indicativa","textPreview":"Relatório, Seção 6.3; comparação indicativa","textChars":43,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/29g7mtcn","slide":23,"text":"23","textPreview":"23","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"notes","id":"nt/iptol2","slide":23,"text":"A comparação serve para discutir investimento inicial e despesa recorrente, não para provar superioridade local ou em nuvem."}
+{"kind":"slide","id":"sl/xosizx","slide":24,"title":"CONCLUSÃO","textShapes":14}
+{"kind":"textbox","id":"sh/7y9krud4","slide":24,"text":"CONCLUSÃO","textPreview":"CONCLUSÃO","textChars":9,"textLines":1,"bbox":[64,42,300,24]}
+{"kind":"textbox","id":"sh/8zilkze9","slide":24,"text":"O custo nasce da arquitetura e do uso","textPreview":"O custo nasce da arquitetura e do uso","textChars":37,"textLines":1,"bbox":[64,78,900,56]}
+{"kind":"textbox","id":"sh/90b2t4vu","slide":24,"text":"Armazenamento","textPreview":"Armazenamento","textChars":13,"textLines":1,"bbox":[76,194,280,30]}
+{"kind":"textbox","id":"sh/y903epw7","slide":24,"text":"capacidade, operações, recuperação e retenção","textPreview":"capacidade, operações, recuperação e retenção","textChars":45,"textLines":1,"bbox":[76,232,300,76]}
+{"kind":"textbox","id":"sh/za9knuds","slide":24,"text":"Processamento","textPreview":"Processamento","textChars":13,"textLines":1,"bbox":[464,194,280,30]}
+{"kind":"textbox","id":"sh/kbilgfed","slide":24,"text":"ingestão, orquestração, vCores, VMs e DBUs","textPreview":"ingestão, orquestração, vCores, VMs e DBUs","textChars":42,"textLines":1,"bbox":[464,232,300,76]}
+{"kind":"textbox","id":"sh/lcr2pkvy","slide":24,"text":"Consumo","textPreview":"Consumo","textChars":7,"textLines":1,"bbox":[852,194,280,30]}
+{"kind":"textbox","id":"sh/a5gja5wb","slide":24,"text":"SQL por TB processado e transferência de saída","textPreview":"SQL por TB processado e transferência de saída","textChars":46,"textLines":1,"bbox":[852,232,300,76]}
+{"kind":"shape","id":"sh/b6pkjadw","slide":24,"bbox":[70,360,1140,4]}
+{"kind":"textbox","id":"sh/bqtsj690","slide":24,"text":"Uso de IA e rastreabilidade","textPreview":"Uso de IA e rastreabilidade","textChars":27,"textLines":1,"bbox":[76,402,420,34]}
+{"kind":"textbox","id":"sh/qpkra1sv","slide":24,"text":"Claude Code participou das versões anteriores; Codex apoiou a revisão final. Os prompts do Post-Mortem foram consolidados retrospectivamente e associados às entregas do grupo.","textPreview":"Claude Code participou das versões anteriores; Codex apoiou a revisão final. Os prompts do Post-Mortem foram consolidados retrospectivame...","textChars":175,"textLines":1,"bbox":[76,448,760,112]}
+{"kind":"shape","id":"sh/dsbalwr6","slide":24,"bbox":[884,414,280,146]}
+{"kind":"textbox","id":"sh/cr2tcral","slide":24,"text":"PRÓXIMO PASSO","textPreview":"PRÓXIMO PASSO","textChars":13,"textLines":1,"bbox":[912,438,224,24]}
+{"kind":"textbox","id":"sh/zudsn69c","slide":24,"text":"benchmark com lote representativo + medição dos auxiliares","textPreview":"benchmark com lote representativo + medição dos auxiliares","textChars":58,"textLines":1,"bbox":[912,480,224,60]}
+{"kind":"textbox","id":"sh/yt4be1sr","slide":24,"text":"Relatório, Conclusão e Post-Mortem","textPreview":"Relatório, Conclusão e Post-Mortem","textChars":34,"textLines":1,"bbox":[64,676,420,18]}
+{"kind":"textbox","id":"sh/lgvapgri","slide":24,"text":"24","textPreview":"24","textChars":2,"textLines":1,"bbox":[1160,674,52,20]}
+{"kind":"notes","id":"nt/xosizx","slide":24,"text":"A divisão de responsabilidades e os prompts consolidados aparecem no Post-Mortem. O trabalho separa fatos documentados, hipóteses de consumo e resultados derivados."}
+{"kind":"slide","id":"sl/ri8s0c","slide":25,"title":"APÊNDICE","textShapes":9}
+{"kind":"textbox","id":"sh/hwr2p8jy","slide":25,"text":"APÊNDICE","textPreview":"APÊNDICE","textChars":8,"textLines":1,"bbox":[64,34,760,24]}
+{"kind":"textbox","id":"sh/utg3et07","slide":25,"text":"Fontes e parcelas de apoio","textPreview":"Fontes e parcelas de apoio","textChars":26,"textLines":1,"bbox":[64,60,1148,58]}
+{"kind":"shape","id":"sh/vu9kny1s","slide":25,"bbox":[64,126,84,5]}
+{"kind":"textbox","id":"sh/50r2tsju","slide":25,"text":"Fontes primárias","textPreview":"Fontes primárias","textChars":16,"textLines":1,"bbox":[650,174,300,32]}
+{"kind":"textbox","id":"sh/ix03id0j","slide":25,"text":"NIST SP 800-145\nMicrosoft Learn: access tiers, redundância, ADF, Synapse e Databricks\nAzure Retail Prices API: tarifas em East US, USD\nSnapshots e medidores em pesquisa/evidencias","textPreview":"NIST SP 800-145 | Microsoft Learn: access tiers, redundância, ADF, Synapse e Databricks | Azure Retail Prices API: tarifas em East US, US...","textChars":179,"textLines":4,"bbox":[650,224,520,190]}
+{"kind":"shape","id":"sh/3y9kri14","slide":25,"bbox":[648,454,530,118]}
+{"kind":"textbox","id":"sh/k3y18ji5","slide":25,"text":"Modelo reproduzível","textPreview":"Modelo reproduzível","textChars":19,"textLines":1,"bbox":[674,474,480,28]}
+{"kind":"textbox","id":"sh/l472hojq","slide":25,"text":"pesquisa/cenario.py  •  pesquisa/resultados.json  •  pesquisa/tabelas.md","textPreview":"pesquisa/cenario.py  •  pesquisa/resultados.json  •  pesquisa/tabelas.md","textChars":72,"textLines":1,"bbox":[674,516,480,42]}
+{"kind":"textbox","id":"sh/ls329wj2","slide":25,"text":"Valores consultados em 10/09/2026. Hipóteses não equivalem a medições.","textPreview":"Valores consultados em 10/09/2026. Hipóteses não equivalem a medições.","textChars":70,"textLines":1,"bbox":[650,606,530,30]}
+{"kind":"textbox","id":"sh/0ralgrix","slide":25,"text":"URLs completas e memória de cálculo no relatório","textPreview":"URLs completas e memória de cálculo no relatório","textChars":48,"textLines":1,"bbox":[64,686,1000,18]}
+{"kind":"textbox","id":"sh/zq1k7m1c","slide":25,"text":"25","textPreview":"25","textChars":2,"textLines":1,"bbox":[1160,680,52,22]}
+{"kind":"table","id":"tb/1czylwfy","slide":25,"name":"","rows":6,"cols":2,"preview":"Componente comum do fluxo | USD/mês","bbox":[70,170,500,336]}
+{"kind":"notes","id":"nt/ri8s0c","slide":25,"text":"A apresentação usa os mesmos totais do relatório e do modelo. Os anexos fornecem material para perguntas, sem transformar a estimativa em proposta comercial."}
